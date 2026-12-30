@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#131F35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CardioInsight · ECG × IMU 辅助诊断报告</title>
+<style>
+:root {
+  --navy:#131F35; --ivory:#F4F0E8; --silver:#B8C3D2; --gold:#C8A870;
+  --brass:rgba(200,168,112,0.28); --paper:#F8F9FA; --white:#FFFFFF; --soft:#EFF3F5;
+  --ink:#142026; --body:#43565B; --muted:#62757A; --line:#D5DFE3; --pine:#0A4E52;
+  --amber:#9A5B13; --red:#9F2424;
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Avenir Next","Microsoft YaHei",sans-serif;
+  --data:"DIN Alternate","SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --gutter:clamp(24px,5vw,80px);
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth;scrollbar-color:var(--muted) var(--soft);scroll-padding-top:0}
+body {margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.65 var(--sans);font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,figure,ul,ol,dl,dd {margin:0}
+h1,h2,h3,h4 {letter-spacing:0;text-wrap:balance}
+h1,h2,h3 {font-family:var(--serif);font-weight:600;line-height:1.26}
+h2 {font-size:clamp(36px,3.55vw,52px)}
+h3 {font-size:clamp(26px,2.2vw,34px)}
+h4 {font-size:20px;font-weight:600;line-height:1.45}
+ul,ol {padding:0;list-style:none}
+p {max-width:66ch;text-wrap:pretty;color:var(--body)}
+code,time {font-family:var(--data);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+img {display:block;width:100%;height:auto}
+a,button,input {color:inherit;font:inherit;letter-spacing:0}
+a,button {touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,border-color .2s}
+a {text-decoration:none;text-underline-offset:5px}
+button {background:none;border:0;cursor:pointer;padding:0;min-height:44px}
+button:disabled {cursor:default;opacity:.42}
+[hidden] {display:none!important}
+:focus-visible {outline:2px solid var(--pine);outline-offset:4px}
+input {caret-color:var(--pine)}
+::selection {background:var(--pine);color:white}
+.night ::selection,header ::selection {background:var(--gold);color:var(--navy)}
+.night :focus-visible,header :focus-visible,dialog :focus-visible {outline-color:var(--gold)}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap {position:relative;width:min(1280px,100% - 2 * var(--gutter));margin-inline:auto}
+.night,header,dialog {background:var(--navy);color:var(--ivory)}
+.night p {color:var(--silver)}
+.link {display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--pine);font-weight:600}
+.link:hover,.deck:hover,nav a[aria-current],nav a:hover {text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.plane {transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .65s var(--ease)}
+[data-tilt]:hover .plane {transition-duration:.33s}
+
+/* Masthead and opening plate */
+header {height:64px;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--brass)}
+.mast,.brand,nav,.deck,.actions,.primary {display:flex;align-items:center}
+.mast {height:100%;justify-content:space-between;gap:24px;white-space:nowrap}
+.brand {gap:10px;font:600 23px/1 var(--serif)}
+.brand svg,.deck,nav a:hover,nav a[aria-current] {color:var(--gold)}
+nav {gap:clamp(24px,2.8vw,48px);font-size:15px}
+nav a,.deck {line-height:44px}
+.deck {display:inline-flex;font-size:15px;gap:8px;font-weight:500;white-space:nowrap;min-height:44px}
+.deck svg {width:18px;height:18px}
+.menu {display:none}
+.opening {display:grid;grid-template-columns:52% 48%;align-items:center}
+.lead {position:relative;z-index:1}
+h1 {font-size:min(3.8vw,53px);line-height:1.34}
+h1 span {display:block;white-space:nowrap}
+.lead p {font-size:clamp(17px,1.35vw,20px);line-height:1.8;margin-top:26px}
+.actions {gap:32px;margin-top:34px}
+.primary {gap:18px;min-height:54px;color:var(--navy);background:var(--gold);padding:12px 24px;border-radius:36px;font-weight:600}
+.primary:hover {background:var(--ivory)}
+.primary svg {transition:transform .35s var(--ease)}
+.primary:hover svg {transform:translateY(3px)}
+.actions .deck {color:var(--ivory);font-size:16px}
+.facts {display:grid;grid-template-columns:1.18fr 1.05fr 1fr;margin-top:48px;border-top:1px solid var(--brass);padding-top:30px}
+.facts>div {display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:10px;padding-inline-end:24px}
+.facts>div+div {border-inline-start:1px solid var(--brass);padding-inline-start:clamp(28px,4.2vw,60px)}
+.facts dd {font:500 clamp(30px,3.2vw,46px)/1 var(--data);white-space:nowrap}
+.facts i {font:400 .83em/1 var(--serif);color:var(--gold);margin-inline:.13em}
+.facts dt {color:var(--silver);font-size:15px;line-height:1.5;text-wrap:pretty}
+.facts dt span {white-space:nowrap}
+.segment {display:inline-flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;max-width:100%}
+.segment button {border-radius:7px;font-size:15px;line-height:1.45;padding:10px 18px;color:var(--body);font-weight:500}
+.segment button:hover {color:var(--pine);background:var(--white)}
+.segment button[aria-pressed="true"],.domain-list button[aria-pressed="true"] {color:white;background:var(--pine);border-color:var(--pine)}
+html {scroll-padding-top:64px}
+body {min-width:0}
+svg {display:block}
+section>div,figure,.lead,.heading>* {min-width:0}
+.band {border-top:1px solid var(--line);padding-block:96px}
+#overview,#daynight {background:var(--white)}
+#cover {padding-block:62px 54px;overflow:clip}
+.eyeline {display:inline-block;padding:5px 14px;font-size:14px;color:#E2C796;line-height:1.5;border:1px solid var(--brass);border-radius:28px;margin-bottom:22px}
+.lead p {margin-top:20px}
+.actions {margin-top:26px}
+.cases {display:inline-flex;gap:4px;margin-top:28px;max-width:100%;border-radius:32px;border:1px solid var(--brass);padding:4px}
+.cases button {color:var(--silver);font-size:14px;line-height:1.5;border-radius:26px;padding:0 clamp(9px,1.08vw,16px);display:flex;gap:8px;align-items:center;justify-content:center}
+.cases button b {font:500 18px/1 var(--data);color:var(--gold)}
+.cases button:hover {background:#223046;color:var(--ivory)}
+.cases [aria-pressed=true] {background:var(--ivory);color:var(--navy);font-weight:600}
+.cases [aria-pressed=true] b {color:var(--amber)}
+.cases [aria-pressed=true]:hover {background:white;color:var(--navy)}
+.sculpture {position:relative;width:108%;margin-left:-3%}
+.sculpture svg[role=img],#stage svg {width:100%;height:auto;user-select:none}
+.sculpture .play {position:absolute;bottom:0;left:4%;display:grid;place-items:center;color:var(--silver);width:44px;border-radius:50%}
+.sculpture .play svg {width:30px;height:30px;padding:6px;border:1px solid var(--brass);border-radius:50%}
+.sculpture .play:hover {color:var(--gold)}
+.facts {grid-template-columns:1fr .97fr 1.19fr;margin-top:44px}
+.facts dd {font-size:clamp(29px,3vw,44px)}
+.facts dd small {font:500 clamp(17px,1.49vw,22px)/1.2 var(--sans);margin-left:6px}
+.facts>div:last-child {padding-right:0}
+.facts>div+div {padding-left:clamp(20px,3vw,46px)}
+.facts dt {line-height:1.65}
+.facts dt strong {font-weight:500;color:var(--ivory)}
+.facts .action-value {font:600 clamp(22px,2.17vw,32px)/1.35 var(--serif)}
+.heading,.captions,.trace-heading,.budget-heading,.endline,figcaption,.detail,.tele-top {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.heading {margin-bottom:36px;gap:24px}
+.heading h2 {font-size:clamp(34px,3vw,43px)}
+.heading .segment {flex-shrink:0}
+.heading .segment button {padding-inline:14px}
+.captions,.fine,figcaption {color:var(--muted);font-size:14px;line-height:1.65}
+.fine {max-width:none;margin-top:14px}
+.fine+.fine {margin-top:4px}
+.captions {margin-bottom:14px;gap:6px 20px}
+.case-label {font-size:15px;font-weight:500;color:var(--pine);display:inline-flex;align-items:center;gap:12px}
+.case-label b,.tag {font-size:14px;line-height:1.6;padding:3px 10px;background:#E6F1F0;border-radius:5px;font-weight:600;color:var(--pine);white-space:nowrap}
+.num,output,select,.case-label code {font:500 1.1em/1.2 var(--data);font-variant-numeric:tabular-nums}
+button.link,a.link {min-height:44px;font-size:15px}
+.detail {border-left:3px solid var(--pine);background:#EAF1F2;padding:18px 24px;gap:8px 32px}
+.detail p {font-size:15px;max-width:78ch;margin-top:4px}
+.detail strong {color:var(--pine);font-size:17px}
+.detail>div:first-child {flex:1 1 460px}
+.detail>div:last-child {display:flex;gap:8px 20px;flex-wrap:wrap}
+.floating {animation:float 6s ease-in-out infinite}
+.sweep {stroke-dasharray:8 105;animation:scan 4.8s linear infinite}
+.pilot,.heart-wave {animation:pulse 2.8s ease-in-out infinite}
+.flowline {animation:travel 3s linear infinite}
+.arrival {animation:enter .55s var(--ease)}
+.play svg path:last-child,.paused .play svg path:first-child {display:none}
+.paused .play svg path:last-child {display:block}
+/* Custom properties reach the shadow trees created by SVG use. */
+.animate {--motion:running}
+.paused .animate,.offscreen,body.inactive {--motion:paused}
+.inactive .animate {--motion:paused}
+.floating,.sweep,.pilot,.heart-wave,.flowline {animation-play-state:var(--motion,paused)}
+.paused .plane,.offscreen .plane {transform:none}
+@keyframes float {0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes scan {from{stroke-dashoffset:8}to{stroke-dashoffset:-105}}
+@keyframes pulse {0%,100%{opacity:.52}45%{opacity:1}}
+@keyframes travel {to{stroke-dashoffset:-40}}
+@keyframes enter {from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .plane,.primary:hover svg {transform:none!important}
+  .play,.sweep {display:none!important}
+}
+/* Synchronized plot and calibrated evidence */
+#timeline text {font:500 13px var(--sans);fill:var(--body)}
+#timeline .scale {font:500 14px var(--data);fill:var(--muted)}
+#timeline [data-pin] {cursor:pointer;touch-action:manipulation}
+#timeline [data-pin]:hover .pin {stroke-width:2.5px}
+#timeline [data-pin]:focus-visible {outline:2px solid var(--pine);outline-offset:0}
+.pin-list,#legend,.jump,.tele-events,.stamp,.pose-title,.calibration {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.pin-list button {font-size:13px;color:var(--body)}
+.pin-list [aria-pressed=true] {color:var(--pine);font-weight:600;text-decoration:underline;text-underline-offset:5px}
+#legend {justify-content:center;margin:10px auto 30px;font-size:13px;color:var(--body)}
+#legend span,.key {display:flex;align-items:center;gap:7px;white-space:nowrap}
+#legend i,.key i {width:14px;height:10px;border-radius:2px}
+.st-key i {background:#F8E8C9;border:1px dashed var(--amber)}
+#evidence {display:grid;grid-template-columns:1.64fr 1fr;border-block:1px solid var(--line);scroll-margin-top:18px}
+#evidence>div {min-width:0;padding:28px 0}
+#evidence .tracing {padding-right:clamp(20px,2.6vw,38px)}
+#evidence #verdict {border-left:1px solid var(--line);padding-left:clamp(20px,2.6vw,38px)}
+.trace-heading {gap:16px}
+.trace-heading h3 {margin-right:auto}
+.trace-heading label {font-size:14px;color:var(--body)}
+.trace-heading select {background:white;padding:7px 12px;border:1px solid var(--line);color:var(--pine);height:44px;border-radius:7px}
+.calibration {justify-content:space-between;font-size:16px;color:var(--body);margin-block:18px 8px}
+#signals>svg,.enlarged>svg {width:100%}
+#signals>svg {cursor:zoom-in}
+.tracing .fine {font-size:13px}
+#window:not(:empty) {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:14px}
+#window output {display:block}
+input[type=range] {flex:1;min-width:105px;accent-color:var(--pine)}
+.stamp {font-size:15px;color:var(--pine);font-weight:500;gap:12px}
+.stamp time {font-size:24px}
+#verdict h3 {font-size:clamp(22px,1.95vw,29px);margin:7px 0 16px}
+#verdict dl div {display:grid;grid-template-columns:4.1em 1fr;gap:12px;margin-top:9px;font-size:15px}
+#verdict dt,.metrics dt {color:var(--muted);font-size:14px;line-height:1.8}
+#verdict .reading {color:var(--pine);font-weight:600}
+#verdict .reading .num {font-size:1.25em}
+.jump {margin-top:12px;gap:20px}
+.comparison {margin-top:20px;font-weight:600;color:var(--pine);font-size:14px}
+.templates {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;font-size:13px;margin:9px 0}
+.templates div {background:var(--paper);padding:8px 2px}
+.templates code {white-space:nowrap}
+.templates svg {margin:auto;width:90%;max-width:142px}
+dialog {width:min(1380px,96vw);padding:28px;max-width:96vw;border:0}
+dialog::backdrop {background:rgba(19,31,53,.88)}
+dialog :focus-visible {outline-color:var(--pine)}
+body:has(dialog[open]) {overflow:hidden}
+.enlarged {max-width:100%;overflow:auto}
+.enlarged>svg,.enlarged .calibration {min-width:1020px}
+.enlarged .templates,.enlarged .comparison {min-width:580px}
+
+/* Editorial matrix */
+table {border-collapse:separate;border-spacing:0;table-layout:fixed;background:white;width:100%}
+thead {position:sticky;top:64px;z-index:3;background:var(--navy);color:var(--ivory)}
+thead th {font-size:14px;line-height:1.45;font-weight:500;padding:13px 3px;background:var(--navy)}
+thead tr:first-child th {font-size:15px;border-bottom:1px solid var(--brass)}
+thead tr:first-child th:nth-child(2) {color:#E6C891}
+thead tr:first-child th.split {color:#BBE0DA}
+thead th[rowspan],tbody th {text-align:left;padding-left:20px;width:19%}
+th.split,td.split {border-left:1px solid var(--line)}
+thead th.split {border-left-color:var(--brass)}
+tbody th,td {height:56px;padding-block:4px;padding-right:3px;border-bottom:1px solid var(--line);line-height:1.42}
+.aux-pill {display:inline-block;margin-left:10px;padding:2px 9px;border-radius:4px;font:600 12.5px/1.4 var(--sans);background:color-mix(in srgb,var(--tone,var(--pine)) 11%,white);color:var(--tone,var(--pine));vertical-align:1px}
+.aux-tip {margin-top:6px;color:var(--pine);font-weight:500}
+.aux-tip b {color:inherit}
+td {padding-left:3px}
+td.slot-night {background:#F5F8FA}
+tbody th {font-size:15px;font-weight:500}
+tbody th small {display:block;color:var(--muted);font-size:13px}
+tbody tr:hover {background:#F7FAFA}
+td button {width:100%;border-radius:6px;color:#7E9097;font:500 19px/1.2 var(--data);padding:5px 0;scroll-margin-top:158px}
+td button:hover {background:var(--soft)}
+td button[aria-pressed=true] {outline:1.5px solid var(--tone,var(--pine));outline-offset:-1.5px;background:#F4F8F8}
+td button:focus-visible {outline:2px solid var(--pine);outline-offset:0}
+.amount {display:inline-block;min-width:34px}
+.positive .amount {background:color-mix(in srgb,var(--tone) 8%,white);color:var(--tone);border-radius:5px;padding:5px 9px;font-weight:600}
+.positive .amount::after {content:"";display:block;margin-top:3px;height:2px;min-width:5px;width:var(--intensity);background:currentColor;border-radius:1px}
+td .clue .amount {border:1px dashed var(--tone);background:transparent}
+.clue .amount:after,.mobile-label {display:none}
+.empty {color:#A8B6BB}
+#cell-info {margin-top:20px}
+
+/* Paired posture atlas */
+.tabs {display:flex;border-block:1px solid var(--line)}
+.tabs button {font-weight:500;position:relative;font-size:16px;flex:1;min-height:60px;color:var(--body)}
+.tabs button:hover,.tabs button[aria-pressed=true] {color:var(--pine);font-weight:600}
+.tabs button[aria-pressed=true]:after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--pine)}
+.pose-view {display:grid;grid-template-columns:47% 1fr;gap:clamp(28px,5vw,80px);align-items:center;padding:30px 0 22px;border-bottom:1px solid var(--line)}
+.pose-view figure {position:relative}
+#stage {max-width:560px;margin:auto}
+figcaption {margin:0 auto;max-width:540px;gap:4px 12px}
+figcaption .play {font-size:14px}
+.tele-top {font-size:14px;color:var(--body)}
+.pose-title {gap:6px 24px;margin:16px 0 20px}
+.pose-title h3 {font-size:clamp(31px,2.72vw,40px)}
+.pose-title strong {color:var(--pine);font-weight:500}
+.pose-title strong .num {font-size:1.28em}
+.metrics {display:grid;grid-template-columns:1fr 1fr 1.12fr;padding:16px 0;border-block:1px solid var(--line)}
+.metrics>div+div {padding-left:clamp(12px,1.45vw,22px);border-left:1px solid var(--line)}
+.metrics dd {font-weight:600;color:var(--pine);font-size:17px;line-height:1.65}
+.metrics dd>span:not(.num) {display:block}
+.metrics dd .num {font-size:1.37em}
+.tele-resp {color:var(--body);font-size:14px;margin:12px 0 18px}
+.tele-events {gap:0 20px;margin-top:6px}
+.tele-events .link {gap:6px;font-size:14px}
+.tele-events time {font-size:17px}
+.recommend {margin-top:16px;background:#F9F5EC;border-left:3px solid var(--gold);padding:14px 18px;color:#7F4C11;font-weight:500}
+.recommend a {font-weight:600}
+
+/* Review priorities and quantitative limits */
+#synthesis {padding:23px 30px;background:white;border-left:3px solid var(--gold);font-size:clamp(17px,1.38vw,20px);line-height:1.85}
+#synthesis strong {font-weight:600;color:var(--pine)}
+#priorities {margin:36px 0 56px;display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+article {padding:26px 36px 26px 0}
+article:nth-child(2n) {padding:26px 0 26px 36px;border-left:1px solid var(--line)}
+article:nth-child(n+3) {border-top:1px solid var(--line)}
+article h4 {margin-bottom:10px;display:flex;gap:13px;align-items:center}
+h4 span {color:var(--pine);font:600 24px/1.25 var(--data)}
+article:first-child h4 span,article:nth-child(2) h4 span {color:var(--amber)}
+article:last-child h4 span {color:var(--navy)}
+article p {line-height:1.8}
+.budget-heading {margin-bottom:24px}
+.budget-heading .fine {margin:0}
+.budget-labels,#budget button {display:grid;grid-template-columns:20% 16% 1fr 21%;align-items:center;text-align:left;padding:12px 16px;width:100%;gap:12px;border-bottom:1px solid var(--line)}
+.budget-labels {color:var(--body);font-size:14px;border-bottom-color:var(--muted)}
+.budget-labels span:last-child,.goal {text-align:right}
+.key {justify-content:center}
+.key i:first-child {width:3px;height:14px;background:var(--navy)}
+.key i:last-of-type,.zone {background:#B5DAD4;border:1px solid #478883;margin-left:14px}
+#budget button {height:70px;font-weight:500;--tone:var(--pine);transition:background-color .25s}
+#budget button[aria-pressed=true] {background:white;box-shadow:inset 3px 0 var(--pine)}
+#budget button:hover {background:#EEF4F3}
+#budget .above {--tone:var(--amber)}
+#budget strong {color:var(--tone);font-weight:500}
+#budget .num {font-size:1.39em}
+.goal {color:var(--pine)}
+.ruler {display:block;height:8px;position:relative;background:#DFE7EB;border-radius:2px}
+.ruler i {display:block;position:absolute;top:0;left:0;height:100%;border-radius:2px}
+.ruler .bar {background:var(--tone);opacity:.6}
+.ruler .zone {top:-4px;height:16px;margin:0;background:#BCDCD8}
+.ruler .marker {width:4px;top:-8px;height:24px;transform:translateX(-50%);background:var(--navy);outline:1px solid white}
+#budget-info {margin-top:20px}
+.emergency {margin-top:36px;border-top:1px solid var(--line);padding-top:24px;max-width:none}
+.emergency strong {margin-right:16px;color:var(--red)}
+footer {padding:40px 0 54px}
+.endline {border-bottom:1px solid var(--brass);padding-bottom:20px;margin-bottom:22px}
+footer p {font-size:15px;max-width:82ch}
+@media(max-width:1320px){
+  .heading h2 {font-size:clamp(32px,2.88vw,40px)}
+  .heading .segment button {font-size:14px;padding-inline:10px}
+  .heading {gap:18px}
+  thead th[rowspan],tbody th {padding-left:14px}
+  .cases button {font-size:13px;gap:5px}
+}
+@media(max-width:1160px){
+  .facts dt {font-size:14px}
+  .actions {gap:16px}
+  .primary {gap:8px;padding-inline:18px}
+  nav {gap:22px}
+  .heading {align-items:flex-start;flex-direction:column;margin-bottom:24px}
+  .metrics dd {font-size:15px}
+  .metrics dt {font-size:13px}
+  #evidence {grid-template-columns:1.37fr 1fr}
+  #verdict dl div {gap:8px}
+  .tabs button {font-size:15px}
+  thead th {font-size:13px}
+  tbody th {font-size:14px}
+  .pose-view {gap:28px}
+}
+@media(max-width:1000px){
+  .menu {display:grid;place-items:center;order:3;width:44px;flex-shrink:0}
+  .mast>.deck {margin-left:auto}
+  .menu[aria-expanded="false"] svg:last-child,.menu[aria-expanded="true"] svg:first-child {display:none}
+  nav {display:none;position:absolute;top:63px;inset-inline:calc(0px - var(--gutter));padding:12px var(--gutter) 24px;background:var(--navy);border-bottom:1px solid var(--brass);max-height:calc(100dvh - 64px);overflow:auto}
+  .menu[aria-expanded=true]+nav {display:grid;gap:0}
+  nav a {padding:4px 0;border-bottom:1px solid var(--brass)}
+  .band {padding-block:76px}
+  .eyeline {padding-inline:9px;font-size:12px}
+  .lead p {font-size:15px}
+  .actions {gap:14px}
+  .primary,.actions .deck {font-size:14px;gap:5px}
+  .primary {padding-inline:12px;min-height:48px}
+  .cases {gap:2px}
+  .cases button {flex-direction:column;gap:2px;flex:1;font-size:12px;padding:5px 7px;white-space:nowrap}
+  .cases button b {font-size:14px}
+  .facts>div {padding-right:12px}
+  .facts>div+div {padding-left:18px}
+  .facts dt {font-size:13px}
+  .facts .action-value {font-size:20px}
+  .facts dd small {font-size:15px}
+  .facts {grid-template-columns:1fr .95fr 1.2fr}
+  #evidence,.pose-view {grid-template-columns:minmax(0,1fr)}
+  #evidence .tracing,#evidence #verdict {padding:18px 0}
+  #evidence #verdict {border-left:none;border-top:1px solid var(--line)}
+  #verdict dl div {font-size:16px;gap:20px}
+  #verdict h3 {font-size:26px}
+  #stage {max-width:460px}
+  figcaption {max-width:460px}
+  .pose-view {gap:20px}
+  .metrics dd {font-size:17px}
+  .metrics dt {font-size:14px}
+  .tabs button {font-size:14px}
+  thead th[rowspan],tbody th {padding-left:9px}
+  thead th {padding:10px 5px}
+  .matrix-all thead tr:nth-child(2) th {text-wrap:balance;line-height:1.35;font-size:12px;padding-inline:4px}
+  .matrix-all thead th[rowspan] {width:18%}
+  .matrix-all .positive .amount {padding-inline:4px}
+  td button {font-size:17px}
+  article {padding-right:22px}
+  article:nth-child(2n) {padding-left:22px}
+  .budget-labels,#budget button {grid-template-columns:22% 15% 1fr 24%;padding:12px;font-size:14px}
+}
+@media(max-width:740px){
+  :root {--gutter:clamp(18px,5vw,32px)}
+  .mast {gap:10px}
+  .brand {font-size:19px;gap:6px}
+  .brand svg {width:35px}
+  .mast .deck {font-size:13px;gap:3px}
+  .band {padding-block:60px}
+  #cover {padding:38px 0 32px}
+  .opening {grid-template-columns:1fr;gap:20px}
+  .eyeline {font-size:clamp(10.8px,3.15vw,14px);padding:5px 10px;margin-bottom:17px}
+  h1 {font-size:clamp(32px,6.4vw,44px);line-height:1.32}
+  .lead p {font-size:clamp(14px,3.8vw,17px);margin-top:16px}
+  .actions {gap:14px;margin-top:20px}
+  .actions a {white-space:nowrap}
+  .primary,.actions .deck {font-size:clamp(12px,3.4vw,15px)}
+  .actions svg {width:16px}
+  .cases {margin-top:20px;padding:3px;gap:0}
+  .cases button {font-size:clamp(11px,3vw,14px);padding:6px 9px}
+  .sculpture {width:108%;margin-inline:-4%;max-width:500px;justify-self:center}
+  .facts {grid-template-columns:1fr;margin-top:24px;padding-top:0}
+  .facts>div,.facts>div+div {flex-direction:row-reverse;align-items:center;justify-content:space-between;border-inline-start:0;padding:18px 0;border-bottom:1px solid var(--brass)}
+  .facts dt {font-size:12px;text-align:right;text-wrap:pretty}
+  .facts dt span {display:block;white-space:normal}
+  .facts dd {font-size:clamp(24px,5vw,30px)}
+  .facts .action-value {font-size:clamp(17px,4.5vw,22px)}
+  .heading h2 {font-size:clamp(30px,6.6vw,36px);text-wrap:balance}
+  .segment {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+  .heading .segment button {font-size:13px;padding:7px 4px;text-wrap:balance}
+  .tabs {display:grid;grid-template-columns:repeat(3,1fr)}
+  .tabs button {min-height:48px;font-size:13px}
+  .captions {font-size:13px}
+  .case-label {font-size:14px;gap:8px}
+  .case-label b {font-size:13px}
+  .detail {padding:14px 16px}
+  .detail strong {font-size:16px}
+  #legend {gap:6px 12px;justify-content:start;font-size:12px;margin:8px 0 20px}
+  #timeline text {font-size:12px}
+  #timeline .scale {font-size:12px}
+  .pin-list {display:grid;grid-template-columns:repeat(2,1fr);gap:0 6px}
+  .pin-list button {text-align:left;font-size:12px}
+  .pin-list button code {font-size:14px}
+  .trace-heading {gap:10px}
+  .trace-heading h3,#verdict h3 {font-size:23px}
+  .trace-heading select {padding-inline:7px}
+  #verdict dl div {font-size:15px;gap:10px}
+  .calibration {font-size:14px;gap:4px}
+  .templates {font-size:12px}
+  .templates code {display:block}
+  dialog {padding:14px}
+  .metrics dd {font-size:14px}
+  .metrics dt {font-size:12px}
+  .metrics>div+div {padding-left:8px}
+  .metrics>div {padding-right:4px}
+  .metrics dd .num {font-size:1.22em}
+  .pose-view {padding-top:20px}
+  .pose-title {margin-top:14px}
+  .pose-title strong {font-size:15px}
+  figcaption {font-size:13px}
+  #priorities {grid-template-columns:1fr;margin:24px 0 40px}
+  article,article:nth-child(2n) {padding:24px 0;border-left:0}
+  article+article {border-top:1px solid var(--line)}
+  #synthesis {padding:18px 20px;font-size:16px}
+  article p {font-size:15px}
+  .budget-heading {gap:6px}
+  .budget-labels,#budget button {grid-template-columns:1.25fr .9fr 1.2fr;font-size:13px;gap:6px;padding:14px 10px}
+  .budget-labels {padding-block:9px;font-size:12px}
+  .budget-labels .key {display:none}
+  #budget button {height:auto;row-gap:18px;padding-bottom:21px}
+  .ruler {grid-row:2;grid-column:1/-1}
+  #budget .num {font-size:1.2em}
+}
+@media(max-width:680px){
+  table,thead,tbody {display:block}
+  thead tr:first-child {display:flex;align-items:center}
+  thead tr:first-child th {flex:1;font-size:clamp(11px,3.2vw,13px);padding:12px 2px}
+  thead tr:nth-child(2),thead th[rowspan] {display:none}
+  tbody tr {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--line);padding:11px 5px 9px;gap:5px 0}
+  .matrix-night tbody tr {grid-template-columns:repeat(5,minmax(0,1fr))}
+  tbody th,td {width:auto;border:0;height:auto;padding:0}
+  tbody th {grid-column:1/-1;padding:0 5px;font-size:14px;font-weight:600}
+  tbody th small {display:inline;margin-left:7px;font-weight:400;font-size:12px}
+  td button {padding:3px 0;scroll-margin-top:120px}
+  td.split {border-left:none}
+  .mobile-label {display:block;font:500 11px/1.25 var(--sans);color:var(--body);min-height:28px;text-wrap:balance;align-content:center;margin:0 auto 2px;max-width:3.2em}
+  .slot-night .mobile-label {color:var(--body)}
+  td.slot-night {background:#F0F5F7;border-color:transparent;color:var(--body)}
+  td.slot-night .mobile-label {min-height:18px;max-width:none}
+  .matrix-all td.slot-night {grid-row:3}
+  .matrix-all td:nth-child(8) {grid-column:1}
+  td .amount {font-size:16px;min-width:30px;line-height:1}
+  .positive .amount {padding:4px 5px}
+  .positive .amount:after {margin-top:2px}
+  .matrix-all tbody tr::after {grid-row:3;grid-column:6;content:"夜间";text-align:center;font-size:11px;color:var(--muted)}
+}
+@media(max-width:405px){
+  h1 {font-size:8.15vw}
+  .mast {gap:4px}
+  .mast .brand {font-size:17px}
+  .mast .deck {font-size:12px}
+  .cases {width:100%}
+  .cases button {padding-inline:2px}
+  .actions {gap:10px}
+  .primary {padding-inline:11px}
+  .heading .segment button {font-size:12px}
+  .tabs button {font-size:12px}
+}
+@media(max-width:355px){
+  .lead p {font-size:12px}
+  .eyeline {font-size:10px}
+  .primary,.actions .deck {font-size:11px}
+  .brand svg {width:29px}
+  .mast .deck {font-size:11px}
+  .actions {gap:8px}
+  #budget button {font-size:12px}
+  .metrics {grid-template-columns:1fr 1fr 1fr}
+  .matrix-all thead tr:first-child th {font-size:10px}
+}
+.mobile-summary,a.back-to-grid {display:none}
+#cell-info {scroll-margin-top:16px}
+@media(max-width:680px){
+  .mobile-summary {display:block}
+  .mobile-summary th {display:block;padding:0}
+  .mobile-summary a {display:flex;gap:6px;align-items:center;justify-content:space-between;background:#E1EEED;color:var(--pine);font-size:12px;min-height:44px;padding:5px 9px;text-align:left}
+  .mobile-summary strong {white-space:nowrap}
+  a.back-to-grid {display:inline-flex}
+  #cell-info>div:last-child {gap:0 14px}
+  #cell-info .link {font-size:13px}
+  .matrix-all td.slot-night {align-self:stretch;align-content:center}
+  #daynight .tabs[data-shown=night] {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tabs[data-shown=night] button {font-size:12px}
+}
+@media(max-width:565px){
+  .heading h2 span {display:block}
+  .heading h2 .divider {display:none}
+  #signals .second {font-size:26px}
+  #signals .wave-key,#signals .highlight-note {font-size:30px}
+  .num {white-space:nowrap}
+  #budget .num {white-space:normal}
+  .tele-resp .num {font-size:1.05em}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#cover" aria-label="CardioInsight 融合报告首页">
+      <svg width="46" height="40" viewBox="0 0 46 40" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-width="1.3" d="M6 16a17.5 17.5 0 0 1 34 0M6 25a17.5 17.5 0 0 0 34 0"/>
+        <path stroke-width="1.9" stroke-linejoin="round" d="M0 21h10l4-5 4 6 4-15 4 24 4-14 3 4h13"/>
+      </svg>CardioInsight
+    </a>
+    <button class="menu" aria-expanded="false" aria-controls="contents" aria-label="章节目录"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    <nav id="contents" aria-label="融合报告目录">
+<a href="#overview">昼夜全览</a>
+      <a href="#matrix">心电×动作图谱</a>
+      <a href="#daynight">3D 昼夜姿态</a>
+      <a href="#advice">诊断与行为建议</a>
+    </nav>
+    <a class="deck" href="#advice">直达处置建议 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+  </div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+<linearGradient id="porcelain" x1=".1" x2=".8" y2="1">
+  <stop stop-color="#fff"/><stop offset=".52" stop-color="#F1F5F8"/><stop offset="1" stop-color="#B8C3D2"/>
+</linearGradient>
+<linearGradient id="steel">
+  <stop stop-color="#869AAE"/><stop offset=".16" stop-color="#D5DFE3"/><stop offset=".34" stop-color="#F8F9FA"/><stop offset=".7" stop-color="#B8C3D2"/><stop offset="1" stop-color="#647B93"/>
+</linearGradient>
+<linearGradient id="graphite" x1=".15" x2=".75" y2="1">
+  <stop stop-color="#536C84"/><stop offset=".38" stop-color="#293E58"/><stop offset=".85" stop-color="#131F35"/><stop offset="1" stop-color="#0C1729"/>
+</linearGradient>
+<linearGradient id="bevel" x1="0" y1=".65" x2="1" y2=".35">
+  <stop stop-color="#425A74"/><stop offset=".17" stop-color="#172942"/><stop offset=".42" stop-color="#667D93"/><stop offset=".65" stop-color="#A4B3BD"/><stop offset=".85" stop-color="#314158"/><stop offset="1" stop-color="#122037"/>
+</linearGradient>
+<linearGradient id="brass" x1=".15" x2=".9" y2=".85">
+  <stop stop-color="#A87536"/><stop offset=".18" stop-color="#F2DBAA"/><stop offset=".39" stop-color="#FFF4D6"/><stop offset=".63" stop-color="#C8A870"/><stop offset=".87" stop-color="#A87536"/><stop offset="1" stop-color="#E3C797"/>
+</linearGradient>
+<radialGradient id="pulse-light">
+  <stop stop-color="#F3CE8A" stop-opacity=".72"/><stop offset="1" stop-color="#C8A870" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="fabric" cx=".44" cy=".25" r=".76">
+  <stop stop-color="#507089"/><stop offset=".52" stop-color="#2F465D"/><stop offset="1" stop-color="#142438"/>
+</radialGradient>
+<linearGradient id="skin" x1=".15" y1=".55" x2="1" y2=".3">
+  <stop stop-color="#8496A8"/><stop offset=".48" stop-color="#C9D5DC"/><stop offset=".77" stop-color="#EFF3F5"/><stop offset="1" stop-color="#FCFDFD"/>
+</linearGradient>
+<path id="ecg-strip" pathLength="100" d="M0 0h7q3-4 6 0h4l2 4 3-17 3 21 2-8h6q5-9 10 0h13q3-4 6 0h4l2 4 3-17 3 21 2-8h6q5-9 10 0h12" fill="none" stroke-linejoin="round"/>
+<!-- Patch in plan (160 × 168) and in the oblique view, down to the shell seam. -->
+<path id="patch-clover" d="M0-78C14-78 25-84 41-84C67-84 80-69 80-43C80-27 73.5-15 73.5 0S80 27 80 43C80 69 67 84 41 84C25 84 14 78 0 78S-25 84-41 84C-67 84-80 69-80 43C-80 27-73.5 15-73.5 0S-80-27-80-43C-80-69-67-84-41-84C-25-84-14-78 0-78Z"/>
+<path id="patch-dome" d="M32 120.3C32 107.1 46.2 92.5 64.9 81.1C76.6 74 77.4 65.1 89.6 58C95.9 54.3 103.1 52 111.5 52C133.8 52 146 66.8 163.8 72.4C182.2 78.2 208 83.1 208 101C208 113.8 188.7 121.6 174.7 130.7C159.1 140.8 158.1 165 126.1 165C102 165 91.2 146.2 70.2 141.7C52 137.8 32 132.8 32 120.3Z"/>
+<clipPath id="patch-shell"><use href="#patch-dome"/></clipPath>
+<radialGradient id="patch-pearl" cx=".47" cy=".43" r=".64" fx=".34" fy=".24">
+  <stop stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F5F2EA"/><stop offset=".79" stop-color="#E4DFD3"/><stop offset="1" stop-color="#BDB8AE"/>
+</radialGradient>
+<linearGradient id="patch-skirt">
+  <stop stop-color="#A7A298"/><stop offset=".035" stop-color="#C9C3B7"/><stop offset=".14" stop-color="#A7A298"/>
+  <stop offset=".24" stop-color="#A39E94"/><stop offset=".3" stop-color="#B8B3A9"/><stop offset=".45" stop-color="#AAA59B"/>
+  <stop offset=".54" stop-color="#9B978E"/><stop offset=".6" stop-color="#7C776F"/><stop offset=".625" stop-color="#A9A9A1"/>
+  <stop offset=".66" stop-color="#787872"/><stop offset=".76" stop-color="#928F86"/><stop offset=".855" stop-color="#777770"/>
+  <stop offset=".94" stop-color="#88877E"/><stop offset="1" stop-color="#B8B3A9"/>
+</linearGradient>
+<linearGradient id="patch-shoulder">
+  <stop stop-color="#C9C3B7"/><stop offset=".065" stop-color="#E4DFD3"/><stop offset=".23" stop-color="#D3CEC4"/>
+  <stop offset=".32" stop-color="#E3DED5"/><stop offset=".48" stop-color="#C9C3B7"/><stop offset=".56" stop-color="#BBBAAF"/>
+  <stop offset=".67" stop-color="#999990"/><stop offset=".74" stop-color="#B6B5AB"/><stop offset=".83" stop-color="#94948B"/>
+  <stop offset=".94" stop-color="#9F9F96"/><stop offset="1" stop-color="#C3C2B7"/>
+</linearGradient>
+<linearGradient id="patch-ivory" gradientUnits="userSpaceOnUse" x1="126" y1="50" x2="103" y2="149">
+  <stop stop-color="#C9C3B7"/><stop offset=".25" stop-color="#E4DFD3"/><stop offset=".64" stop-color="#F5F2EA"/><stop offset="1" stop-color="#FAF7F0"/>
+</linearGradient>
+<filter id="patch-undercut" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1.9"/>
+  <feOffset dy="-.9" result="inset"/>
+  <feComposite in="SourceAlpha" in2="inset" operator="out"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+  <feComposite in2="SourceGraphic" operator="over"/>
+</filter>
+<filter id="patch-soft" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="3.7"/>
+</filter>
+<filter id="patch-gloss" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="2.3" result="halo"/>
+  <feGaussianBlur in="SourceGraphic" stdDeviation=".78" result="core"/>
+  <feMerge><feMergeNode in="halo"/><feMergeNode in="core"/></feMerge>
+</filter>
+<linearGradient id="patch-gold" x1=".25" y1="0" x2=".72" y2="1">
+  <stop stop-color="#A58A64"/><stop offset=".26" stop-color="#D4B990"/><stop offset=".68" stop-color="#BFA27A"/><stop offset="1" stop-color="#AD8F66"/>
+</linearGradient>
+<linearGradient id="patch-recess" x1=".12" y1=".12" x2=".8" y2=".91">
+  <stop stop-color="#AAA698"/><stop offset=".34" stop-color="#DBD6C9"/><stop offset=".76" stop-color="#F4F0E8"/><stop offset="1" stop-color="#FFFFFF"/>
+</linearGradient>
+<g id="patch-iso">
+<!-- A single titanium sidewall curls under the pearl shell. -->
+<path fill="url(#patch-skirt)" filter="url(#patch-undercut)" d="M32 120.3C32 111 72 82 115 82S208 88 208 101C208 119.1 203.4 128.3 187.3 138.7C176.4 145.7 173.7 145.1 164.1 156.9C153 170.6 145.1 178.2 126.1 178.2C101.8 178.2 93 161.5 70 156C41.5 149.2 32 143.7 32 120.3Z"/>
+<use href="#patch-dome" fill="url(#patch-shoulder)"/>
+<g clip-path="url(#patch-shell)">
+  <path fill="url(#patch-ivory)" filter="url(#patch-soft)" d="M36 116C36 102 54 91 67 82C80 73 85 55 111 55C132 55 146 70 162 75C179 80 197 83 197 93C197 104 174 103 161 119C150 132 142 160 123 160C104 160 92 140 71 137C53 134 36 129 36 116Z"/>
+  <!-- Tapered reflections follow the front lobes and the receding right shoulder. -->
+  <g fill="#FFFFFF" filter="url(#patch-gloss)">
+    <path d="M35 114C42 131 63 119 82 137C94 148 106 146 118 157C113 160 103 153 92 146C71 131 42 140 35 114Z"/>
+    <path d="M144 149C153 136 152 125 166 115C176 108 190 108 196 96C194 107 177 111 167 116.8C155 125 155 139 144 149Z"/>
+  </g>
+</g>
+<g transform="matrix(.72 .282 -.562 .37 118.2 91.9)">
+  <rect x="-5.2" y="-40.8" width="10.4" height="4.6" rx="2.3" fill="#397F78"/>
+  <rect class="pilot" x="-5" y="-40.4" width="10" height="4.2" rx="2.1" fill="#38AA98"/>
+  <rect x="-11.7" y="-34.1" width="23.4" height="9.2" rx="4.6" fill="url(#patch-recess)"/>
+  <rect x="-11.1" y="-33.6" width="22.2" height="8" rx="4" fill="url(#patch-gold)"/>
+  <g transform="translate(-17 2) scale(.33 .43)" fill="none" opacity=".32">
+    <use href="#ecg-strip" y="3" stroke="#FFFFFF" stroke-width="3.5"/>
+    <use href="#ecg-strip" stroke="#9F998B" stroke-width="3"/>
+    <use href="#ecg-strip" class="sweep" stroke="#C8A870" stroke-width="3"/>
+  </g>
+</g>
+</g>
+<g id="face">
+<path fill="url(#skin)" stroke="#A6B6C2" stroke-width=".75" d="M99 56Q89 36 101 20Q117 3 140 17Q151 23 150 39L148 43 154 53Q155 55 150 56L149 60 147 61 148 64 146 66Q146 76 139 75L124 72Q115 68 109 58Q102 63 99 56Z"/>
+<path d="M101 58Q88 44 91 29Q92 21 98 17L95 15Q103 14 109 9Q118 4 138 9Q146 11 152 7Q159 25 145 27Q135 29 126 25Q115 23 117 35L112 45 110 51 104 46Z" fill="url(#graphite)"/>
+<path d="M96 32Q99 9 130 13Q141 15 150 12M99 32Q106 14 129 17M96 38Q102 22 114 21" fill="none" stroke="#B8C3D2" stroke-opacity=".35" stroke-linecap="round"/>
+<path d="M109 50C106 39 97 41 101 52Q106 62 111 56" fill="url(#skin)" stroke="#8FA0AD" stroke-width=".8"/>
+<path d="M103 51Q103 45 106 49L108 54 106 54" fill="none" stroke="#687F92" stroke-linecap="round"/>
+<path d="M120 34L127 50 118 61 133 72 124 71 111 58 113 42Z" fill="#8496A8" opacity=".26"/>
+<path d="M137 41Q142 38 147 41L145 42 140 42Z" fill="#7C91A0"/>
+<path d="M138 45Q142 47 145 45L142 48ZM146 55L149 55 148 57ZM142 61L149 60 146 62Z" fill="#5D7282"/>
+<path d="M127 51L139 48 143 52 136 55Z" fill="#fff" opacity=".55"/>
+</g>
+<g id="patch-front">
+<circle r="39" fill="url(#pulse-light)"/>
+<g fill="none" stroke="#E5C992">
+  <circle r="24" opacity=".85"/><circle r="32" opacity=".42"/>
+  <circle class="heart-wave" r="27"/>
+</g>
+<g transform="translate(.7 -1.3) scale(.186 .18)">
+  <use href="#patch-clover" y="15" fill="#0D1929" opacity=".42"/>
+  <use href="#patch-clover" y="9" fill="url(#patch-skirt)"/>
+  <use href="#patch-clover" fill="url(#patch-pearl)"/>
+  <rect class="pilot" x="-7" y="-43" width="14" height="6.5" rx="3.25" fill="#38AA98"/>
+  <rect x="-14" y="-34" width="28" height="10" rx="5" fill="url(#patch-gold)"/>
+</g>
+</g>
+<!-- Materials shared by the eleven articulated figures. -->
+<linearGradient id="trouser">
+ <stop stop-color="#23374F"/><stop offset=".18" stop-color="#415D76"/><stop offset=".37" stop-color="#526D86"/><stop offset=".63" stop-color="#334D64"/><stop offset="1" stop-color="#172D46"/>
+</linearGradient>
+<linearGradient id="shadowcloth">
+ <stop stop-color="#142239"/><stop offset=".33" stop-color="#2B435C"/><stop offset=".82" stop-color="#1C334A"/><stop offset="1" stop-color="#112137"/>
+</linearGradient>
+<linearGradient id="arm">
+ <stop stop-color="#97A9B7"/><stop offset=".22" stop-color="#D1DDE4"/><stop offset=".47" stop-color="#F3F7F7"/><stop offset=".68" stop-color="#D9E2E7"/><stop offset="1" stop-color="#8C9EAE"/>
+</linearGradient>
+<linearGradient id="hem">
+ <stop stop-color="#2E6D73"/><stop offset=".33" stop-color="#A6DAD2"/><stop offset="1" stop-color="#3C8988"/>
+</linearGradient>
+<linearGradient id="mattress" x2=".2" y2="1">
+ <stop stop-color="#F9FAFB"/><stop offset=".52" stop-color="#EBF2F4"/><stop offset="1" stop-color="#CEDCE4"/>
+</linearGradient>
+<linearGradient id="welt">
+ <stop stop-color="#95AABB"/><stop offset=".12" stop-color="#D9E5E9"/><stop offset=".66" stop-color="#B4C6D0"/><stop offset=".77" stop-color="#DAE6EB"/><stop offset="1" stop-color="#8FA6B6"/>
+</linearGradient>
+<radialGradient id="pillow" cx=".44" cy=".3" r=".72">
+ <stop stop-color="white"/><stop offset=".68" stop-color="#F3F6F6"/><stop offset=".93" stop-color="#CEDDE3"/><stop offset="1" stop-color="#9AADB9"/>
+</radialGradient>
+<radialGradient id="contact-shadow">
+ <stop stop-color="#162940" stop-opacity=".37"/><stop offset=".7" stop-color="#5B7284" stop-opacity=".12"/><stop offset="1" stop-color="#728B9D" stop-opacity="0"/>
+</radialGradient>
+<filter id="shade" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".8"/><feFuncG type="linear" slope=".85"/><feFuncB type="linear" slope=".9"/></feComponentTransfer></filter>
+<marker id="arrow-teal" orient="auto" refX="6" refY="3" markerWidth="7" markerHeight="6"><path d="M0 0L7 3 0 6 1.5 3Z" fill="#137672"/></marker>
+<marker id="arrow-gold" orient="auto" refX="6" refY="3" markerWidth="7" markerHeight="6"><path d="M0 0L7 3 0 6 1.5 3Z" fill="#B17B33"/></marker>
+<g id="shoe">
+  <path d="M-8-3Q-5-5-2-3L5-6Q9-5 10-2L15 1Q19 3 23 3Q27 4 27 8L24 11 4 11-8 9Q-10 4-8-3Z" fill="url(#porcelain)" stroke="#7F97A7" stroke-width=".6"/>
+  <path d="M-8-3L-4 2 3 4 1 7-8 5ZM7-4L16 2 8 1 4-1Z" fill="url(#hem)"/>
+  <path d="M-9 5Q5 8 16 7L27 6Q29 10 20 12Q8 13-8 10Z" fill="url(#graphite)"/>
+  <path d="M-9 6Q10 10 27 7M8-2l-2 2m5 0L9 2m5 0-2 2" fill="none" stroke="#FDFEFF" stroke-width="1"/>
+  <path d="M-5 11L-3 9m3 2 2-2m12 3 2-3m3 3 2-3" fill="none" stroke="#728997" stroke-width="1"/>
+</g>
+<g id="hand">
+  <path d="M-4-4Q-6-1-5 6L-4 13Q-3 15-2 14Q0 16 1 14Q3 15 4 12L5 7 7 8Q8 3 5 0L3-4Z" fill="url(#arm)" stroke="#839BAA" stroke-width=".55"/>
+  <path d="M-2 8L-2 14M.4 8L1 14M2.5 7L3 13M4 2L5 7" stroke="#879EAA" stroke-width=".5"/>
+</g>
+<g id="bed">
+  <path d="M30 122L266 203 332 168V195Q333 200 324 205L268 237Q260 242 248 238L35 160Q28 157 28 151Z" fill="url(#bevel)"/>
+  <path d="M28 143Q28 150 37 152L248 230Q259 234 270 229L330 195" stroke="url(#brass)" stroke-width="2" fill="none"/>
+  <path d="M22 120L338 164V185Q338 190 330 194L269 228Q260 233 249 229L30 149Q22 146 22 141Z" fill="url(#welt)" stroke="#96ABBB" stroke-width=".5"/>
+  <path d="M31 114L94 80Q102 76 112 80L330 158Q346 164 331 172L268 207Q260 212 248 208L30 130Q15 124 31 114Z" fill="url(#mattress)" stroke="#A2B7C1" stroke-width=".7"/>
+  <path d="M25 125Q26 128 35 130L249 207Q260 211 268 206L333 170M25 143Q26 146 34 148L250 227Q260 231 268 226L334 189" fill="none" stroke="white" stroke-opacity=".85" stroke-width="1.6"/>
+  <path d="M26 138L248 219Q260 223 268 219L335 182" fill="none" stroke="#9BAFBA" stroke-width=".65" stroke-dasharray="1.5 2"/>
+  <path d="M46 113L88 87Q101 78 123 90L145 98Q156 105 145 116L103 140Q94 143 75 136L47 126Z" fill="#8299AD" opacity=".33"/>
+  <path d="M44 109C56 106 66 91 88 84Q98 77 120 86L144 95Q153 100 141 109L100 133C87 138 78 133 63 129L44 122Q40 117 44 109Z" fill="url(#pillow)" stroke="#A3B9C6" stroke-width=".65"/>
+  <path d="M44 111Q66 117 78 126Q88 132 98 128L142 102" fill="none" stroke="white" stroke-width="1.1"/>
+</g>
+<g id="sock">
+  <path d="M-7-4Q-4-1 5-5Q7-2 10 0C15 4 23 1 24 6Q25 12 18 12L-3 10Q-10 9-7-4Z" fill="url(#porcelain)" stroke="#8DA3B3" stroke-width=".65"/>
+  <path d="M-7-1Q-2 1 5-3M-6 2Q0 4 7-1" stroke="#84A5B7" stroke-width=".8" fill="none"/>
+  <path d="M-7 3Q3 5 1 10L-3 10Q-8 10-7 3M18 3Q15 9 19 12Q26 12 24 6Q23 3 18 3" fill="#A7BAC6" opacity=".5"/>
+</g>
+
+  </defs>
+</svg>
+<main>
+  <section id="cover" class="night" aria-labelledby="title">
+    <div class="wrap">
+      <div class="opening">
+        <div class="lead">
+          <div class="eyeline">24 小时 12 导联心电 × 胸骨三轴姿态融合报告</div>
+          <h1 id="title"><span>心电异常看波形，</span><span>诱发场景看动作，</span><span>昼夜融合给出可执行建议</span></h1>
+          <p>把每次心电异常对齐到当时的动作与卧姿。<br>从同步波形辨别诱因，明确活动边界与复诊重点。</p>
+          <div class="actions">
+            <a class="primary" href="#advice">查阅诊断与活动建议 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+            <a class="deck" href="#matrix">查看心电×动作矩阵 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          </div>
+          <div class="cases" role="group" aria-label="示例融合病例切换">
+            <button data-case="A" aria-pressed="true"><b>A</b>综合全景示例</button>
+            <button data-case="B" aria-pressed="false"><b>B</b>房颤与起夜骤升</button>
+            <button data-case="C" aria-pressed="false"><b>C</b>高冲击与长间歇</button>
+          </div>
+        </div>
+        <figure class="sculpture animate" data-tilt="6">
+          <div class="plane">
+<svg viewBox="0 0 520 420" role="img" aria-label="四瓣珍珠白心电贴片悬于三轴重力环上方，十二导联心电轨迹连接白昼活动和夜间卧姿">
+  <defs>
+    <linearGradient id="orbit"><stop stop-color="#286169"/><stop offset=".23" stop-color="#88DCD0"/><stop offset=".43" stop-color="#CCF1EA"/><stop offset=".56" stop-color="#4F9B9B"/><stop offset=".87" stop-color="#1C5155"/><stop offset="1" stop-color="#83C0B4"/></linearGradient>
+    <linearGradient id="wave"><stop stop-color="#96E5D5" stop-opacity=".05"/><stop offset=".11" stop-color="#80D4CD"/><stop offset=".52" stop-color="#B3F6E8"/><stop offset=".91" stop-color="#6AB5AF"/><stop offset="1" stop-color="#6AB5AF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ocean"><stop stop-color="#3A8D87" stop-opacity=".45"/><stop offset=".62" stop-color="#27686C" stop-opacity=".2"/><stop offset="1" stop-color="#162840" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sun" cx=".36" cy=".28" r=".73"><stop stop-color="#FFFBEA"/><stop offset=".6" stop-color="#EBCA89"/><stop offset="1" stop-color="#96662F"/></radialGradient>
+    <radialGradient id="moon" cx=".25" cy=".19" r=".83"><stop stop-color="#F5FFFC"/><stop offset=".4" stop-color="#C0E4E2"/><stop offset="1" stop-color="#507B8F"/></radialGradient>
+    <filter id="haze" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="10"/></filter>
+    <path id="ribbon" pathLength="100" d="M0 210C20 210 23 214 35 217q6-7 11 3l10 2 4 6 5-29 5 43 5-13 7 2q6-14 15 4C112 240 119 249 135 255q7-9 16 6l8 3 5 8 6-42 6 65 6-24 8 2q9-21 22 6Q229 283 248 283q7-13 16 0l12-1 4 9 6-46 7 66 6-31 9-2q7-27 18-5Q347 269 365 260q8-14 15-7l9-5 5 6 5-38 7 50 5-29 9-5q8-21 17-9Q480 197 520 198"/>
+    <g id="bearing"><circle r="6.3" fill="url(#bevel)" stroke="url(#brass)" stroke-width=".8"/><circle r="3.9" fill="url(#sun)"/><circle cx="-1.4" cy="-1.5" r="1.1" fill="white"/></g>
+  </defs>
+  <ellipse cx="256" cy="212" rx="260" ry="202" fill="url(#ocean)"/>
+  <g fill="none" stroke-width=".7">
+    <ellipse cx="260" cy="224" rx="245" ry="140" stroke="#9DBBB9" opacity=".32" stroke-dasharray="1.3 5"/>
+    <ellipse cx="260" cy="220" rx="238" ry="127" stroke="#80B9B2" opacity=".44" transform="rotate(-17 260 220)"/>
+    <ellipse cx="260" cy="220" rx="238" ry="127" stroke="#EDD398" opacity=".38" transform="rotate(24 260 220)"/>
+    <path d="M46 297L475 155M65 149L456 302M260 385V22" stroke="#C8A870" stroke-dasharray="4 6" opacity=".69"/>
+  </g>
+  <g font-family="var(--data)" fill="#E7C283" font-size="14" text-anchor="middle">
+    <path d="M260 21l-3 12 3-2 3 2ZM43 298l9-6-1 4 3 2ZM459 303l-11-1 3-2-1-4Z" fill="url(#brass)"/>
+    <text x="273" y="29">Z</text><text x="34" y="308">X</text><text x="467" y="315">Y</text>
+  </g>
+  <g transform="translate(260 219)" fill="none">
+    <ellipse rx="215" ry="120" cy="11" stroke="#0B1829" stroke-width="10"/>
+    <ellipse rx="215" ry="120" cy="7" stroke="url(#bevel)" stroke-width="9"/>
+    <ellipse rx="215" ry="120" cy="9" stroke="#0F1D30" stroke-width="2"/>
+    <ellipse rx="215" ry="120" cy="4" stroke="url(#brass)" stroke-width="6"/>
+    <ellipse rx="215" ry="120" cy="1" stroke="#FFEFCF" stroke-opacity=".8" stroke-width="1.1"/>
+    <ellipse rx="198" ry="108" stroke="url(#brass)" stroke-width=".7"/>
+    <g id="graduations" stroke="url(#brass)"></g>
+    <ellipse rx="187" ry="101" stroke="url(#orbit)" stroke-width="3"/>
+    <ellipse rx="187" ry="101" cy="2" stroke="#142037"/>
+    <ellipse rx="178" ry="95" stroke="#77C2B9" stroke-width=".7" opacity=".7"/>
+    <ellipse rx="159" ry="82" stroke="#98CDC4" stroke-dasharray="2 4" opacity=".6"/>
+    <ellipse rx="145" ry="75" stroke="#ECBE80" stroke-width=".6"/>
+    <ellipse rx="114" ry="62" stroke="#74A4A4" stroke-width=".6"/>
+    <ellipse rx="188" ry="101" transform="rotate(50)" stroke="url(#bevel)" stroke-width="4.5"/>
+    <ellipse rx="188" ry="101" transform="rotate(50)" stroke="url(#brass)" stroke-width="2.4"/>
+    <ellipse rx="184" ry="97" transform="rotate(50)" stroke="#E0C59A" stroke-width=".5"/>
+    <ellipse rx="189" ry="91" transform="rotate(-51)" stroke="url(#bevel)" stroke-width="5"/>
+    <ellipse rx="189" ry="91" transform="rotate(-51)" stroke="url(#orbit)" stroke-width="2.8"/>
+    <ellipse rx="183" ry="86" transform="rotate(-51)" stroke="#8DD0C4" stroke-width=".6"/>
+  </g>
+  <use href="#bearing" x="45" y="221"/><use href="#bearing" x="475" y="221"/>
+  <use href="#bearing" x="260" y="342"/>
+  <ellipse cx="265" cy="237" rx="126" ry="50" fill="#071222" opacity=".9" filter="url(#blur)"/>
+  <g class="floating"><use href="#patch-iso" transform="translate(260 161) scale(1.49) translate(-120 -115)"/></g>
+  <g stroke="url(#wave)" fill="none" stroke-linejoin="round">
+    <use href="#ribbon" stroke-width="6" y="9" opacity=".46" filter="url(#haze)"/>
+    <g id="leads"></g>
+    <use href="#ribbon" stroke-width="2.4"/>
+    <use href="#ribbon" class="sweep" stroke="#F3FFFB" stroke-width="3"/>
+  </g>
+  <g transform="translate(50 104)">
+    <circle r="41" fill="url(#pulse-light)" opacity=".52"/>
+    <circle r="17" stroke="#EED49A" stroke-dasharray=".8 3.65" stroke-width="4.5" fill="none"/>
+    <circle r="11.5" fill="url(#sun)"/>
+    <ellipse rx="24" ry="6" transform="rotate(-24)" stroke="url(#brass)" fill="none" stroke-width=".9"/>
+  </g>
+  <path d="M50 76V60H145" fill="none" stroke="#C8A870" opacity=".65"/>
+  <text x="20" y="46" fill="#EAD09C" font-size="13.5" font-weight="500">白昼活动 · 6–8 类</text>
+  <g transform="translate(446 345)">
+    <circle r="34" fill="url(#ocean)"/><circle r="17" stroke="#7CBDB5" stroke-width=".6" fill="#14233A"/>
+    <path d="M4-13A14 14 0 1 0 13 5A14 14 0 0 1 4-13Z" fill="url(#moon)"/>
+    <path d="M7-9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#AAE1DA"/>
+    <ellipse rx="25" ry="7" transform="rotate(-27)" stroke="url(#orbit)" fill="none" stroke-width=".75"/>
+  </g>
+  <path d="M446 369V379H350" stroke="#7CBDB5" opacity=".75" fill="none"/>
+  <text x="471" y="401" text-anchor="end" font-weight="500" font-size="13.5" fill="#AFDAD8">夜间卧姿 · 5 态</text>
+</svg>
+
+          </div>
+          <button class="play" aria-label="暂停演示" title="暂停演示"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z"/><path d="M4 2l10 6-10 6Z"/></svg></button>
+        </figure>
+      </div>
+      <dl class="facts" aria-live="polite"></dl>
+    </div>
+  </section>
+  <section class="band" id="overview" aria-labelledby="overview-title">
+    <div class="wrap">
+      <div class="heading">
+        <h2 id="overview-title">24 小时昼夜心电 × <span>姿态同步全景</span></h2>
+        <div class="segment" id="scope" role="group" aria-label="选择时间范围">
+          <button data-scope="all">24 小时全览</button><button data-scope="day">聚焦白天活跃期</button><button data-scope="night">聚焦夜间睡眠期</button>
+        </div>
+      </div>
+      <div class="captions"><span class="case-label"></span><span>选择事件标记，联查同一时刻的心电与三轴信号</span></div>
+      <div id="timeline"></div>
+      <div id="legend"></div>
+      <div id="evidence">
+        <div class="tracing">
+          <div class="trace-heading"><h3>同步波形</h3><div><label for="lead">导联</label> <select id="lead"></select></div><button id="expand" class="link" aria-label="放大同步波形">放大 <svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7V2h5m4 0h5v5M2 11v5h5m9-5v5h-5"/></svg></button></div>
+          <div id="signals"></div>
+          <div id="window"></div>
+          <p class="fine">标准走纸 25 mm/s · 增益 10 mm/mV，三轴重力与体动曲线逐秒同步对齐；点击「放大」可查看高清波形细节。</p>
+        </div>
+        <div id="verdict" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="matrix" aria-labelledby="matrix-title">
+    <div class="wrap">
+      <div class="heading">
+        <h2 id="matrix-title">心电异常分类 × <span>对应动作全景矩阵</span></h2>
+        <div class="segment" id="filters" role="group" aria-label="矩阵时段">
+          <button data-filter="all">全部昼夜对照</button><button data-filter="day">仅看白天动作 (6类)</button><button data-filter="night">仅看夜间卧姿 (5态)</button>
+        </div>
+      </div>
+      <div class="captions"><span class="case-label"></span><span>选择任一格查看对应场景与证据</span></div>
+      <div id="correlation"></div>
+      <div id="cell-info" class="detail" aria-live="polite"></div>
+      <p class="fine">说明：室早与房早按心搏数累计，其余心电发现按事件数统计；虚线框表示体位对照或体动伪差隔离计数，「—」表示该动作下未检出异常。</p>
+    </div>
+  </section>
+  <section class="band" id="daynight" aria-labelledby="pose-title">
+    <div class="wrap">
+      <div class="heading">
+        <h2 id="pose-title">白天动作 vs 夜间卧姿<span class="divider"> · </span><span>3D 姿态交互图解</span></h2>
+        <div class="segment" role="group" aria-label="选择姿态模型">
+          <button data-mode="day">白昼日常活动（6 类）</button><button data-mode="night">夜间卧姿与起夜（5 态）</button>
+        </div>
+      </div>
+      <div class="tabs" id="poses" role="group" aria-label="选择三维姿态"></div>
+      <div class="pose-view">
+        <figure class="animate" data-tilt="8">
+          <div class="plane" id="stage"></div>
+          <figcaption><span id="axis"></span><button class="link play" aria-label="暂停演示"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z"/><path d="M4 2l10 6-10 6Z"/></svg><span>暂停演示</span></button></figcaption>
+        </figure>
+        <div id="telemetry" aria-live="polite"></div>
+      </div>
+      <p class="fine" id="model-note"></p>
+    </div>
+  </section>
+  <section class="band" id="advice" aria-labelledby="advice-title">
+    <div class="wrap">
+      <div class="heading"><h2 id="advice-title">个体化诊断辅助<span>与分级行为建议</span></h2><span class="case-label"></span></div>
+      <div id="synthesis" aria-live="polite"></div>
+      <div id="priorities"></div>
+      <div class="budget-heading"><h3>每日活动与睡姿建议区间</h3><span class="fine">点击指标查看具体调整建议</span></div>
+      <div id="budget"></div>
+      <div id="budget-info" class="detail" aria-live="polite"></div>
+      <p class="fine">量化建议结合本次 24 小时心电诱发阈值与体位负荷生成，点击任一指标即可查看调整方法。</p>
+      <p class="emergency"><strong>紧急情况</strong>如出现突发胸痛、呼吸困难、晕厥或意识异常，立即停止活动，请身边人协助并拨打 120，勿自行驾车。</p>
+    </div>
+  </section>
+</main>
+<footer class="night">
+  <div class="wrap">
+    <div class="endline"><span class="brand">CardioInsight</span><a class="deck" href="#cover">返回封面 ↑</a></div>
+    <p>CardioInsight · 12 导联心电与胸骨三轴姿态融合报告 · 姿态线索辅助诱因归因与日常活动管理，最终诊断与处方由执业医师复核原波后签发。</p>
+  </div>
+</footer>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="trace-heading"><h3 id="viewer-title">同步波形</h3><button id="close-viewer" class="link">关闭 ×</button></div>
+  <div class="enlarged" tabindex="0"></div>
+  <p class="fine">10 秒同步心电与三轴信号片段，共用同一时间轴，支持左右滑动查看细节。</p>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+// The acquisition day starts at 06:00. Times beyond midnight still belong to this record.
+const $ = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const join = (n, render) => Array.from({length:n}, (_, i) => render(i)).join('');
+const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+const fmt = value => value.toLocaleString('en-US');
+const pad = value => String(value).padStart(2,'0');
+const minute = hhmm => (Number(hhmm.slice(0,2))*60 + Number(hhmm.slice(2)) + 1080)%1440;
+function clock(t,withSeconds=false){
+  const seconds = (Math.round(t*60)+21600+86400)%86400;
+  return pad(Math.floor(seconds/3600))+':'+pad(Math.floor(seconds/60)%60)+(withSeconds?':'+pad(seconds%60):'');
+}
+const duration = n => n>=60 ? Math.floor(n/60)+' 小时'+(n%60?' '+n%60+' 分':'') : n+' 分钟';
+const period = k => k<6?'day':'night';
+const model = k => k<6?'白天 · 模型一':'夜间 · 模型二';
+const number = s => String(s).replace(/([+−<>≤≥≈]?(?:\d[\d,.:–]*\d|\d)(?:%| ?(?:bpm|mV|min|ms|g|s))?)/g,'<span class="num">$1</span>');
+const setActive = (key,value) => all('[data-'+key+']').forEach(b => b.setAttribute('aria-pressed',String(b.dataset[key]===String(value))));
+const poseNames=['日间卧位','静态直立','规律步行','上下楼梯','跑步 / 慢跑','跳跃 / 高冲击','仰卧','左侧卧','右侧卧','夜间起夜','俯卧'];
+const shortNames=['日间卧位','静态直立','规律步行','上下楼梯','跑步慢跑','跳跃高冲击','仰卧','左侧卧','右侧卧','夜间起夜','俯卧'];
+const palette=['#CDD7D7','#9BBAB9','#337E7A','#B07835','#714C24','#4D3540','#4B627D','#108782','#94B3C7','#D8A962','#A7A6B7'];
+const rowNames=[
+  '心肌缺血 / ST 段压低',
+  '体位性 ST-T 偏移复核',
+  '室性早搏（PVC）',
+  '房性早搏（PAC）',
+  '心房颤动 / 房扑（AFIB）',
+  '室上速 / 窦性心动过速',
+  '房室 / 束支传导阻滞',
+  '窦性心动过缓 / 长间歇',
+  '高冲击前后 60 秒联查',
+  '体动伪差门控'
+];
+const rowSub=[
+  '劳力相关性压低 · 次',
+  '侧卧模板对照 · 次',
+  '单发 / 成对 · 搏',
+  '单发 / 短阵 · 搏',
+  '阵发性房颤 · 次',
+  '心率 > 120 bpm · 次',
+  '一度阻滞 / 间歇束支 · 次',
+  '低心率 / 长 RR · 次',
+  '> 3 g 冲击窗 · 次',
+  '已隔离防误报 · 次'
+];
+const rowUnits=['次','次','搏','搏','次','次','次','次','次','次'];
+const rowShort=['ST 压低','体位 ST','室早','房早','房颤','室上速/窦速','传导阻滞','心动过缓','冲击联查','伪差隔离'];
+const leadNames=['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'];
+const colors={effort:'#9A5B13',posture:'#0A4E52',rest:'#131F35',critical:'#9F2424',artifact:'#62757A',ref:'#0A4E52'};
+const mechanisms={effort:'劳力诱发',posture:'体位复核线索',rest:'静息 / 夜间相关',critical:'优先临床复核',artifact:'体动伪差已隔离',ref:'平稳参照'};
+
+// Cell mechanism mapping by (row, pose)
+function cellType(r,k){
+  if(r===1) return 'posture';
+  if(r===9) return 'artifact';
+  if(r===8) return 'critical';
+  if(r===0) return k<6 ? 'effort' : (k===9 ? 'critical' : 'posture');
+  if(r===4) return k===9 ? 'critical' : (k===2||k===3||k===4 ? 'effort' : 'rest');
+  if(r===7) return k===5 ? 'critical' : 'rest';
+  if(r===6) return 'rest';
+  if(r===5) return k===9 ? 'critical' : 'effort';
+  return (k>=2 && k<=5) ? 'effort' : (k===9 ? 'critical' : 'rest');
+}
+
+// Rich clinical auxiliary diagnosis & advice per (row, pose)
+function cellDiagnosis(r,k,n){
+  const pName=poseNames[k], day=k<6;
+  const dLabel=pName.startsWith('日间')?pName:`白天${pName}`;
+  const nLabel=pName.startsWith('夜间')?pName:`夜间${pName}`;
+  const map={
+    0:{
+      day:[`在${pName}高负荷状态下共检出 ${n} 次 ST 段压低，心率同步抬升，呈现典型劳力相关性心肌缺血特征。`,`建议减少${pName}等中高负荷活动，单次平地缓步控制在 10–15 分钟、心率 < 105 bpm，携带压低段原波至心内科复核。`],
+      night:[`${nLabel}期间检出 ${n} 次短暂 ST 段波动，需结合卧姿变化与心率波动区分静息缺血与体位影响。`,`建议记录夜间是否伴胸闷憋醒，优先仰卧或右侧卧，复诊时重点复核夜间原波。`]
+    },
+    1:{
+      day:[`${pName}期间检出 ${n} 次轻度体位相关 ST-T 形态变化，与胸壁导联角度微调一致。`,`保持电极良好贴合，结合同体位基线模板比对即可清晰鉴别。`],
+      night:[`${nLabel}检出 ${n} 次 ST 偏移，与既往同体位历史模板高度吻合，系心脏贴近胸壁所致的体位性投影变化。`,`建议减少长时间左侧卧（控制在夜间 15% 以内），系统已保留原始波形供医生并排复核确认。`]
+    },
+    2:{
+      day:[`${dLabel}期间累计室早 ${fmt(n)} 搏，${k>=2&&k<=4?'负荷明显高于静卧基线，提示交感兴奋与体力负荷易诱发异位起搏。':'以散在单发为主，整体负荷相对温和。'}`,k>=2&&k<=4?`建议降低${pName}强度，楼梯改乘电梯、缓步替代快走，避免交感过度激活。`:`当前静息负荷较低，可保留日常轻度作息并继续观察室早趋势。`],
+      night:[`${nLabel}累计室早 ${fmt(n)} 搏，${k===9?'集中于离床起身瞬间心率骤升阶段。':'整体负荷远低于白天活动期，提示室早以劳力驱动为主。'}`,k===9?`建议起夜遵循「躺 30 秒 → 坐 30 秒 → 扶稳慢起」，减缓瞬时心率冲击。`:`夜间卧位室早负荷平稳，保持规律作息与舒适睡姿即可。`]
+    },
+    3:{
+      day:[`${dLabel}期间检出房性早搏 ${fmt(n)} 搏，呈散在或偶发短阵分布，与日间自主神经波动相关。`,`建议减少浓茶、咖啡及熬夜诱因，保持平稳活动节奏并留意心悸体感。`],
+      night:[`${nLabel}期间检出房早 ${fmt(n)} 搏，${k===9?'离床起夜时房早频次升高，与阵发房颤触发存在一定关联。':'整体节律平稳，对睡眠影响较小。'}`,k===9?`优化起夜缓慢过渡，若伴心悸或脉搏不齐建议复诊评估房性负荷。`:`保持舒适卧姿与良好睡眠环境，复诊随访房早总量。`]
+    },
+    4:{
+      day:[`${dLabel}期间检出 ${n} 次阵发性房颤（RR 间期绝对不齐、P 波消失），提示日间常规场景即可触发。`,`出现心悸或脉搏紊乱时立即停止活动并记录时长，建议心内科评估节律控制与抗凝管理。`],
+      night:[`${nLabel}期间检出 ${n} 次阵发性房颤，${k===9?'离床起夜后心室率快速抬升，为夜间高危触发窗口。':'与体位改变及夜间自主神经切换相关。'}`,k===9?`务必放慢夜间起夜节奏，携带起夜快速房颤原波优先就诊评估。`:`建议减少长时间左侧卧，结合全天房颤总负荷制定个体化管理方案。`]
+    },
+    5:{
+      day:[`${dLabel}期间检出 ${n} 次心动过速（> 120 bpm），心率攀升速度较快，提示该动作已超出当前舒适运动阈值。`,`建议暂缓${pName}等高强度活动，日常活动心率控制在 105 bpm 以内。`],
+      night:[`${nLabel}检出 ${n} 次离床心率骤升，反映体位由卧转立时的血流动力学代偿反应。`,`建议起夜前床沿静坐 30 秒再扶稳站立，避免体位性头晕与心率骤冲。`]
+    },
+    6:{
+      day:[`${dLabel}期检出 ${n} 次一过性房室/束支传导延缓，多见于静息过渡时段。`,`日常注意避免突然发力或憋气，复诊时结合 12 导联 PR 间期与 QRS 时限综合评估。`],
+      night:[`${nLabel}期检出 ${n} 次房室/束支传导阻滞，符合夜间迷走神经张力增高时的典型生理与病理表现。`,`建议携带夜间传导阻滞原波复诊，排查高度房室阻滞风险并评估用药影响。`]
+    },
+    7:{
+      day:[`${pName}时段检出 ${n} 次缓慢心律或显著长 RR 间歇，${k===5?'与 > 3.6 g 强冲击瞬态紧邻，须优先排查心源性晕厥线索。':'多为短时迷走反射所致。'}`,k===5?`立即暂停独自登高、爬楼及高冲击运动，携前后 60 秒原波由家人陪同尽快就医。`:`关注是否伴头晕、黑矇，复诊时一并复核。`],
+      night:[`${nLabel}期检出 ${n} 次窦性心动过缓（最低 44–46 bpm），呈规则缓慢窦性心律。`,`如无夜间憋醒或晨起头晕多与深睡期迷走张力升高有关，复诊结合白天长间歇综合评估窦房结功能。`]
+    },
+    8:{
+      day:[`${pName}期间捕获 ${n} 次强冲击加速度事件，系统已自动锁定冲击前后各 60 秒 12 导联原波，排查停搏、室速或传导中断。`,`高冲击动作易带来摔伤与心律隐患，近期避免跳跃、急停及独自登高，优先复核 60 秒联查原波。`],
+      night:[`${nLabel}捕获 ${n} 次冲击事件，系统同步锁定前后 60 秒原波核查有无夜间跌倒相关心律失常。`,`夜间起夜注意照明与防滑，避免摸黑急走。`]
+    },
+    9:{
+      day:[`${dLabel}期间三轴高频体动与心电基线抖动完全同步，算法自动隔离 ${fmt(n)} 次体动干扰候选，精准保护真实心搏与早搏统计。`,`无需为运动伪差过度担忧，系统已完整保留原始波形与真实异常报警。`],
+      night:[`${nLabel}翻身或起立瞬间存在短暂电极微移，算法自动隔离 ${fmt(n)} 次体动干扰，防止误计为室早或停搏。`,`贴片佩戴牢固度良好，翻身瞬间短暂干扰已自动净滤，不影响睡眠心电判断。`]
+    }
+  };
+  return map[r][day?'day':'night'];
+}
+
+// Each interval starts at the stated clock time and ends at the next boundary.
+const records = {
+  A:{
+    title:'综合全景示例 · 劳力缺血 × 早搏 × 房颤 × 夜间阻滞',limit:'暂停爬楼 · 调整睡姿',detail:'步行 10–15 分钟，优先仰卧或右侧卧',
+    midLabel:'临床发现 / 伪差隔离',midVal:'10<small>类</small> <i>/</i> 142<small>次</small>',
+    schedule:'0600/1 0705/2 0727/1 0838/3 0848/1 1010/2 1028/1 1118/4 1130/1 1240/0 1320/1 1410/2 1436/1 1610/2 1618/5 1620/1 1734/3 1742/1 1822/2 1842/1 2005/0 2045/1 2200/6 2308/7 0000/8 0023/9 0028/6 0128/8 0150/6 0216/7 0356/6 0430/8 0448/9 0453/7 0537/10 0548/8',
+    rates:[63,74,94,118,129,112,54,60,56,96,59],
+    steps:[0,0,7230,1190,1380,0],
+    breath:{0:[15.6,74.2],1:[16.1,54.8],6:[14.8,82.1],7:[15.1,76.8],8:[14.6,79.5],10:[15.4,42.0]},
+    focus:0,firstPose:3,
+    // 10 rows x 11 poses: [日间卧位,静态直立,规律步行,上下楼梯,跑步慢跑,跳跃高冲击, 仰卧,左侧卧,右侧卧,夜间起夜,俯卧]
+    matrix:[
+      [0, 1, 3, 4, 3, 1,   0, 1, 0, 1, 0], // 0 心肌缺血 / ST段压低 (次)
+      [1, 0, 0, 0, 0, 0,   1, 4, 2, 0, 1], // 1 体位性 ST-T 偏移复核 (次)
+      [16,42,268,314,184,28, 14,36,18,52,8], // 2 室性早搏 PVC (搏)
+      [34,148,126,86,62,15,  46,72,38,94,11], // 3 房性早搏 PAC (搏)
+      [0, 1, 1, 1, 0, 0,   0, 1, 0, 2, 0], // 4 心房颤动 / 房扑 AFIB (次)
+      [0, 1, 3, 4, 3, 2,   0, 0, 0, 2, 0], // 5 室上速 / 窦性心动过速 (次)
+      [2, 1, 0, 0, 0, 0,   6, 4, 5, 0, 1], // 6 房室 / 束支传导阻滞 (次)
+      [1, 0, 0, 0, 0, 1,   5, 2, 4, 0, 1], // 7 窦性心动过缓 / 长间歇 (次)
+      [0, 0, 0, 1, 1, 2,   0, 0, 0, 0, 0], // 8 高冲击前后 60 秒联查 (次)
+      [2, 4, 18,26,44,19,  3, 9, 6, 7, 4]  // 9 体动伪差门控 (次)
+    ],
+    events:[
+      {at:'0842',k:3,type:'effort',title:'爬楼下壁 ST 压低伴频发室早',pin:'爬楼 ST 压低',hr:128,lead:'II',st:-.16,pvc:true,rows:{0:4,2:314,5:4},
+       context:'连续上楼中，心率攀至 128 bpm',value:'II 导联 ST −0.16 mV · 室早 314 搏',why:'II、III、aVF 导联同向压低并伴频发室早，与爬楼峰值负荷高度同步，提示典型劳力相关性心肌缺血。',act:'近期暂停爬楼与快跑，携带原波至心内科复核。'},
+      {at:'1124',k:4,type:'artifact',title:'慢跑高负荷与体动伪差剥离',pin:'慢跑伪差隔离',hr:134,lead:'II',st:-.13,rows:{0:3,2:184,9:44},
+       context:'慢跑高频冲击与基线抖动同步',value:'隔离 44 次运动伪差 · 峰值 134 bpm',why:'三轴高频冲击精准标记步频伪差，自动剥离 44 次误报候选，同时保留真实劳力性 ST 压低线索。',act:'暂停慢跑与冲刺，活动心率控制在 105 bpm 以下。'},
+      {at:'1426',k:2,type:'effort',title:'连续快走后 ST 压低伴室早',pin:'快走伴室早',hr:116,lead:'II',st:-.12,pvc:true,rows:{0:3,2:268,3:126},
+       context:'14:10 开始快走，已连续 16 分钟',value:'II 导联 ST −0.12 mV · 室早 268 搏',why:'连续快走超过 12 分钟后诱发下壁 ST 压低与室早增多，而短程平地缓步与静卧期未见同类发作。',act:'调整为平地缓步，每次控制在 10–15 分钟。'},
+      {at:'1618',k:5,type:'critical',title:'强冲击瞬态前后 60 秒心律联查',pin:'高冲击联查',hr:74,pause:2.2,lead:'II',rows:{7:1,8:2,9:19},
+       context:'下台阶踩空冲击 > 3.6 g · 重力轴突变',value:'锁定前后 60 秒 · 伴 2.2 s 长间歇',why:'三轴捕获 > 3.6 g 高冲击瞬态，自动调取前后各 60 秒 12 导联原波，提示短暂长 RR 间歇。',act:'避免跳跃与快步下楼，复诊同步核对冲击段原波。'},
+      {at:'1810',k:1,type:'rest',title:'静坐期短阵房颤与房早',pin:'静息房颤',hr:104,af:3,lead:'V1',rows:{3:148,4:1},
+       context:'日间静坐休息，胸前加速度平稳',value:'短阵房颤 3 分钟 · 房早 148 搏',why:'静坐期即检出短阵房颤（RR 间期绝对不齐），提示非劳力状态下亦有房性异位节律触发。',act:'留意静息心悸体感，复诊综合评估房颤负荷。'},
+      {at:'0023',k:9,type:'critical',title:'夜间起夜诱发阵发房颤与心率骤升',pin:'起夜房颤',hr:124,rise:56,af:6,lead:'II',rows:{4:2,5:2,3:94},
+       context:'由右侧卧离床直立，心率快速跃升',value:'68 → 124 bpm · 短阵房颤 6 分钟',why:'离床起身瞬间诱发心率骤升与 6 分钟阵发性房颤，提示体位骤变对夜间心律影响显著。',act:'严格执行「躺 30 秒 → 坐 30 秒 → 扶稳慢起」。'},
+      {at:'0216',k:7,type:'posture',title:'左侧卧 V3 体位性 ST 抬升复核',pin:'左侧卧体位 ST',hr:60,st:.14,lead:'V3',rows:{1:4,2:36},
+       context:'仰卧翻至左侧卧，X 轴趋近 −1 g',value:'V3 ST +0.14 mV · 吻合左侧卧模板',why:'翻至左侧卧后 V3 导联 ST 抬升，与既往左侧卧历史模板高度吻合，提示体位性投影变化，支持并排对照复核。',act:'减少长时间左侧卧，优先仰卧或右侧卧。'},
+      {at:'0352',k:6,type:'rest',title:'仰卧深睡期房室阻滞与心动过缓',pin:'夜间阻滞/缓脉',hr:46,lead:'II',rows:{6:6,7:5},
+       context:'夜间稳定仰卧，呼吸率 14.8 次/分',value:'最低心率 46 bpm · 一度房室阻滞 6 次',why:'夜间仰卧迷走神经张力增高，出现规则窦性心动过缓及一过性房室传导延缓，未见长停搏。',act:'夜间仰卧作为基线模板，复诊同步评估传导功能。'}
+    ]
+  },
+  B:{
+    title:'阵发性房颤与起夜心室率骤升',limit:'慢起身 · 避免冲刺',detail:'每天不超过 6,000 步，离床前坐稳',
+    midLabel:'房颤发作 / 伪差隔离',midVal:'7<small>次</small> <i>/</i> 118<small>次</small>',
+    schedule:'0600/1 0715/2 0727/1 0940/0 1010/1 1120/2 1128/1 1300/0 1340/1 1408/2 1428/1 1617/2 1626/1 1736/4 1744/1 1910/2 1920/1 2040/0 2105/1 2230/6 2342/8 0018/6 0122/7 0210/6 0259/8 0328/9 0334/6 0440/7 0512/10 0520/8',
+    rates:[64,74,90,0,118,0,60,62,63,116,60],
+    steps:[0,0,5210,0,1230,0],breath:{0:[15.7,78.5],1:[16.3,46.3],6:[15.2,71.4],7:[15.5,69.1],8:[15.3,74.8],10:[15.6,38.0]},
+    focus:4,firstPose:9,
+    matrix:[
+      [0, 0, 1, 0, 1, 0,   0, 0, 0, 1, 0], // 0 ST压低
+      [0, 0, 0, 0, 0, 0,   1, 2, 1, 0, 0], // 1 体位ST
+      [8, 22,54, 0, 38, 0,  6, 14,10,19, 3], // 2 PVC
+      [62,218,194,0,112,0,  84,126,78,164,18], // 3 PAC (high AF trigger burden!)
+      [1, 1, 2, 0, 0, 0,   0, 1, 0, 2, 0], // 4 AFIB (7 episodes)
+      [0, 1, 2, 0, 3, 0,   0, 0, 0, 2, 0], // 5 室上速/窦速
+      [1, 0, 0, 0, 0, 0,   3, 2, 2, 0, 0], // 6 传导阻滞
+      [0, 0, 0, 0, 0, 0,   2, 1, 2, 0, 0], // 7 心动过缓
+      [0, 0, 0, 0, 1, 0,   0, 0, 0, 0, 0], // 8 高冲击联查
+      [2, 5, 22,0, 64, 0,  4, 8, 5, 6, 2]  // 9 伪差隔离 (118)
+    ],
+    events:[
+      {at:'0932',k:1,type:'rest',title:'静坐时短阵房颤伴频发房早',pin:'静息房颤',hr:106,af:3,lead:'II',rows:{3:218,4:1},
+       context:'静坐状态，胸前加速度平稳',value:'房颤（AFIB）3 分钟 · 心室率 106 bpm',why:'静坐期即检出短阵房颤（RR 间期绝对不齐）及密集房早，提示非运动状态下亦有阵发。',act:'记录心悸起止时间，复核房颤负荷。'},
+      {at:'1418',k:2,type:'effort',title:'步行中短阵房颤',pin:'步行房颤',hr:118,af:5,lead:'V1',rows:{3:194,4:2},
+       context:'平地步行，步频稳定',value:'房颤 5 分钟 · 心室率 118 bpm',why:'平地步行期间检出 5 分钟短阵房颤，多导联一致呈现不规则心室率（118 bpm）。',act:'放缓步速，如感心悸立即停下休息。'},
+      {at:'1740',k:4,type:'artifact',title:'慢跑段高频体动伪差剥离',pin:'伪差隔离',hr:124,lead:'II',rows:{5:3,9:64},
+       context:'慢跑冲击与高频干扰同步',value:'隔离 64 次运动伪差 · 峰值 124 bpm',why:'三轴高频落地冲击与基线抖动完全同步，算法自动隔离 64 次体动干扰，守护真实心搏统计精度。',act:'暂避冲刺跑，优先选择平地缓步。'},
+      {at:'0044',k:6,type:'ref',title:'仰卧静息呼吸与传导参照',pin:'仰卧参照',hr:60,lead:'II',rows:{6:3,7:2},
+       context:'仰卧静息有效片段',value:'呼吸率 15.2 次/分 · 有效覆盖 71.4%',why:'仰卧静息期节律平稳，同步输出夜间呼吸率 15.2 次/分，偶见一过性一度房室阻滞。',act:'夜间仰卧表现平稳，可作为静息基线参照。'},
+      {at:'0328',k:9,type:'critical',title:'起夜后快速心室率房颤',pin:'快速房颤',hr:136,rise:74,af:18,lead:'II',rows:{4:2,5:2,3:164},
+       context:'从右侧卧离床，返回仰卧后仍持续',value:'心室率升至 136 bpm · 房颤 18 分钟',why:'离床起夜后即刻诱发持续 18 分钟的快速心室率房颤（峰值 136 bpm），需重点优化起夜节奏并评估节律管理。',act:'避免突然起立，尽快至心内科评估节律管理。'}
+    ]
+  },
+  C:{
+    title:'晕厥待查与夜间传导阻滞监测',limit:'暂停登高 · 优先复核',detail:'避免独行，携冲击前后各 60 秒原波就诊',
+    midLabel:'高冲击联查 / 夜间最低心率',midVal:'2<small>次</small> <i>/</i> 44<small>bpm</small>',
+    schedule:'0600/1 0725/2 0734/1 0850/0 0920/1 1010/2 1024/1 1210/0 1310/1 1420/2 1428/1 1608/5 1609/0 1640/1 1810/2 1819/1 1936/0 2020/1 2130/6 2238/8 2338/7 0034/6 0240/8 0410/9 0414/6 0512/7 0540/8',
+    rates:[58,68,83,0,0,72,49,54,53,78,0],
+    steps:[0,0,3620,0,0,0],breath:{0:[14.2,80.5],1:[15.9,48.6],6:[13.8,83.6],7:[14.1,74.1],8:[14.3,78.6]},
+    focus:1,firstPose:5,
+    matrix:[
+      [0, 0, 1, 0, 0, 0,   0, 0, 0, 0, 0], // 0 ST压低
+      [0, 0, 0, 0, 0, 0,   1, 2, 1, 0, 0], // 1 体位ST
+      [12,18,46, 0, 0, 14,  8, 12, 9, 6, 0], // 2 PVC
+      [18,36,42, 0, 0, 12, 24, 28,22,19, 0], // 3 PAC
+      [0, 0, 0, 0, 0, 0,   0, 0, 0, 0, 0], // 4 AFIB
+      [0, 0, 1, 0, 0, 1,   0, 0, 0, 1, 0], // 5 窦速
+      [4, 2, 1, 0, 0, 2,  14,  9,11, 1, 0], // 6 传导阻滞 (heavy nocturnal AVB/BBB)
+      [3, 1, 0, 0, 0, 2,  11,  6, 8, 0, 0], // 7 心动过缓 / 长间歇
+      [0, 0, 0, 0, 0, 2,   0, 0, 0, 0, 0], // 8 高冲击联查
+      [1, 3, 12,0, 0, 21,  3, 6, 4, 3, 0]  // 9 伪差隔离
+    ],
+    events:[
+      {at:'1018',k:2,type:'ref',title:'平地步行节律平稳参照',pin:'步行参照',hr:94,lead:'II',rows:{2:46,3:42},
+       context:'普通步行，步幅规律',value:'心率 94 bpm · 未见长间歇',why:'普通平地步行期间窦性心律规整，未见长间歇或显著传导异常。',act:'日常短程缓步平稳，复诊前减少长距离独行。'},
+      {at:'1608',k:5,type:'critical',title:'高冲击与 2.8 秒长 RR 间歇',pin:'冲击联查',hr:72,pause:2.8,lead:'II',rows:{6:2,7:2,8:2,9:21},
+       context:'峰值 > 3.6 g，重力轴倒转',value:'最长 RR 2.8 秒 · 窦性停搏待排',why:'检测到 > 3.6 g 强冲击与重力轴倒转，自动锁定前后各 60 秒 12 导联原波，提示 2.8 秒显著长 RR 间歇。',act:'暂停登高与独行，尽快携原波至心内科排查。'},
+      {at:'2315',k:8,type:'ref',title:'右侧卧睡眠期传导对照',pin:'右卧对照',hr:53,lead:'II',rows:{6:11,7:8},
+       context:'右侧卧稳定睡眠段',value:'心率 53 bpm · 一度阻滞 11 次',why:'右侧卧期间心率偏缓但无长停搏，可作为夜间仰卧心动过缓的对称对照。',act:'记录夜间不适，复诊时一并核对。'},
+      {at:'0152',k:6,type:'rest',title:'仰卧期窦性心动过缓与房室阻滞',pin:'夜间缓脉/阻滞',hr:44,lead:'II',rows:{6:14,7:11},
+       context:'夜间仰卧静息期',value:'最低心率 44 bpm · 传导阻滞 14 次',why:'夜间仰卧期记录到规则窦性心动过缓（最低 44 bpm）伴多次房室阻滞，建议结合白天长间歇综合评估传导功能。',act:'请心内科专项评估窦房结及传导功能。'},
+      {at:'0410',k:9,type:'ref',title:'一次离床心率反应平稳',pin:'起夜参照',hr:78,rise:24,lead:'II',rows:{3:19,5:1},
+       context:'由右侧卧离床，起夜 1 次',value:'54 → 78 bpm · 节律规整',why:'离床后心率逐渐加快，此次未见长间歇。',act:'先坐稳再起身，请家人陪同。'}
+    ]
+  }
+};
+
+let id='A', rec, selected, lead, scope='all', filter='all', cell, pose, offset=0;
+const timelinePose = t => rec.intervals.find(b => t>=b.start && t<b.end)?.k;
+const matching = (k,row) => rec.events.filter(e => e.k===k && (row===undefined || e.rows[row]));
+const count = (k,row) => rec.matrix[row][k] || 0;
+function prepare(r){
+  r.intervals=r.schedule.split(' ').map(part=>{
+    const [at,k]=part.split('/');
+    return {start:minute(at),k:+k};
+  });
+  r.minutes=poseNames.map(()=>0);
+  r.day=r.intervals.find(b=>b.k>=6).start;
+  r.longest=0;
+  r.intervals.forEach((b,i)=>{
+    b.end=r.intervals[i+1]?.start??1440;
+    r.minutes[b.k]+=b.end-b.start;
+    if(b.k===2)r.longest=Math.max(r.longest,b.end-b.start);
+  });
+  r.events.forEach((e,i)=>{e.t=minute(e.at);e.i=i});
+  r.totalSteps=r.steps.reduce((a,b)=>a+b);
+  r.peak=Math.max(...r.events.filter(e=>e.k<6).map(e=>e.hr));
+  r.categories=r.matrix.filter((row,idx)=>idx<9 && row.some(v=>v>0)).length;
+  r.isolated=r.matrix[9].reduce((a,b)=>a+b,0);
+  r.turns=r.intervals.filter((b,i)=>b.k>=6 && b.k!==9 && r.intervals[i-1]?.k>=6 && r.intervals[i-1].k!==9);
+}
+Object.values(records).forEach(prepare);
+function drawFacts(){
+  const hrs = n => n/60+'<small>h</small>';
+  $('.facts').innerHTML=`<div><dt>24 小时昼夜同步覆盖 · <span>白天 / 夜间</span></dt><dd>${hrs(rec.day)} <i>/</i> ${hrs(1440-rec.day)}</dd></div>
+    <div><dt>心电异常归因 · <span>${rec.midLabel}</span></dt><dd>${rec.midVal}</dd></div>
+    <div><dt>${number(rec.detail)}</dt><dd class="action-value">${rec.limit}</dd></div>`;
+  all('.case-label').forEach(el=>el.innerHTML=`<b>病例 <code>${id}</code></b>${rec.title}`);
+}
+
+// Minute-scale overview and an independent, calibrated ten-second evidence window.
+function heartTrace(){
+  const hr=[];
+  const nightFloor=id==='C'?44:46;
+  for(let t=0;t<1440;t++){
+    const k=timelinePose(t),night=k>=6;
+    let n=rec.rates[k]+(night?1.5:3.6)*(Math.sin(t*.32)+.54*Math.cos(t*.75)+.65*Math.sin(t*2.64)+.58*Math.cos(t*.062));
+    if(id==='A' && k===2 && t>=minute('1410') && t<minute('1436'))n+=Math.min(19,(t-minute('1410'))*1.3);
+    if(id==='B' && t>=minute('0328') && t<minute('0346')) n=123+6*Math.sin(t*2);
+    hr.push(clamp(n,nightFloor+1,night?135:rec.peak-1));
+  }
+  const baseline=hr.slice();
+  for(let t=2;t<1438;t++)hr[t]=(baseline[t-2]+2*baseline[t-1]+5*baseline[t]+2*baseline[t+1]+baseline[t+2])/11;
+  rec.events.forEach(e=>{
+    const span=e.af??(e.st?3:1);
+    for(let i=0;i<span;i++)hr[e.t+i]=e.hr-(i?Math.abs(Math.sin(i*1.7))*8:0);
+    if(e.hr===44)for(let i=-4;i<5;i++)hr[e.t+i]=44+Math.abs(i);
+    if(e.rise)hr[e.t-1]=e.hr-e.rise;
+  });
+  return hr;
+}
+const dayIcon='<circle r="4.5"/><path d="M0-10v3M0 7v3M-10 0h3m14 0h3M-7-7l2 2M5 5l2 2M-7 7l2-2M5-5l2-2"/>';
+const nightIcon='<path d="M3-8A8.5 8.5 0 1 0 8 4 9 9 0 0 1 3-8Z"/>';
+const visibleEvents=()=>rec.events.filter(e=>scope==='all'||period(e.k)===scope);
+function drawTimeline(){
+  const w=$('#timeline').clientWidth;
+  if(!w)return;
+  const small=w<580, medium=w<900, l=small?29:72, right=w-(small?8:21),width=right-l;
+  const a=scope==='night'?rec.day:0, b=scope==='day'?rec.day:1440;
+  const x=t=>l+width*(t-a)/(b-a), y=hr=>191-(hr-30)*1.15;
+  const events=visibleEvents();
+  const label=(tx,ty,s,anchor='middle',extra='')=>`<text x="${tx}" y="${ty}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+  const line=(x1,y1,x2,y2,extra='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="#D5DFE3" ${extra}/>`;
+  function band(start,end,day){
+    const left=start===a?0:x(start),span=(end===b?w:x(end))-left,c=left+span/2;
+    const color=day?'#785022':'#E0EBEF',title=day?'白天':'夜间';
+    const compact=span<245;
+    const text=compact?title+' '+(end-start)/60+' h':title+(day?'日常活动':'卧姿与起夜')+'   '+clock(start)+' – '+clock(end);
+    return `<rect x="${left}" width="${span}" height="36" fill="${day?'#F7F1E4':'#1C2E47'}"/><g transform="translate(${c-text.length*(compact?3.1:4.3)-12} 18)" stroke="${color}" fill="none" stroke-width="1.5">${day?dayIcon:nightIcon}</g>${label(c+12,23,text,'middle',`style="font-size:${small?12:14}px;fill:${color};font-weight:600"`)}`;
+  }
+  let chart=(a===0?band(0,rec.day,true):'')+(b===1440?band(rec.day,1440,false):'');
+  if(b===1440)chart+=`<rect x="${x(rec.day)}" y="36" width="${w-x(rec.day)}" height="180" fill="#F1F5F8"/>`;
+  const tick=small?240:medium?180:120, step=scope==='all'?tick:scope==='day'?(small?240:120):(small?120:60);
+  const ticks=[a];
+  for(let t=Math.ceil((a+1)/step)*step;t<b-step*.55;t+=step)if(t-a>=step*.55)ticks.push(t);
+  ticks.push(b);
+  ticks.forEach(t=>{
+    chart+=line(x(t),44,x(t),219,'stroke-opacity=".66"')+label(x(t),237,clock(t),t===b?'end':t===a?'start':'middle','class="scale"');
+  });
+  [40,70,100,130].forEach(hr=>{
+    chart+=line(l,y(hr),right,y(hr),'stroke-dasharray="3 4"')+label(l-9,y(hr)+4,hr,'end','class="scale"');
+  });
+  chart+=label(0,53,small?'bpm':'心率 bpm','start');
+  if(!small)chart+=label(0,212,'姿态','start')+label(0,276,'事件','start');
+  const curve=[];
+  for(let t=a;t<b;t++){
+    const px=x(t),py=y(rec.hr[t]);
+    if(t===a)curve.push(`M${px} ${py}`);
+    else {
+      const m=(x(t-1)+px)/2;
+      curve.push(`C${m.toFixed(2)} ${y(rec.hr[t-1]).toFixed(2)} ${m.toFixed(2)} ${py.toFixed(2)} ${px.toFixed(2)} ${py.toFixed(2)}`);
+    }
+  }
+  const d=curve.join('');
+  chart+=`<defs><linearGradient id="trace-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5EAFA1" stop-opacity=".24"/><stop offset="1" stop-color="#5EAFA1" stop-opacity=".015"/></linearGradient></defs><path fill="url(#trace-fill)" d="${d}L${right} 190H${l}Z"/>`;
+  events.filter(e=>e.st).forEach(e=>{
+    const fill=e.type==='posture'?'#268781':'#CE9140';
+    chart+=`<rect x="${x(e.t)-8}" y="47" width="16" height="143" fill="${fill}" opacity=".19"/>`;
+  });
+  chart+=`<path fill="none" d="${d}" stroke="#0A4E52" stroke-width="1.65" stroke-linejoin="round"/>`;
+  rec.intervals.filter(v=>v.start>=a&&v.end<=b).forEach(v=>{
+    chart+=`<rect x="${x(v.start)}" y="196" width="${Math.max(1,x(v.end)-x(v.start)-.6)}" height="22" fill="${palette[v.k]}"><title>${clock(v.start)}–${clock(v.end)} · ${poseNames[v.k]}</title></rect>`;
+  });
+  let lanes=[],pins='',spots='';
+  events.forEach((e,i)=>{
+    const px=x(e.t),py=y(e.hr),c=colors[e.type],active=selected===e.i;
+    const bw=small?43:medium?74:108, half=bw/2;
+    const bx=clamp(px,half+2,w-half-2);
+    let lane=0;
+    while(lanes[lane]>bx-half-4)lane++;
+    lanes[lane]=bx+half;
+    const by=271+lane*47;
+    const dash=e.type==='posture'||e.type==='artifact'?'stroke-dasharray="4 3"':'';
+    chart+=`<path stroke="${c}" stroke-width="${active?1.8:1}" d="M${px} ${py}V219M${px} 244L${bx} ${by-16}" opacity="${active?.95:.55}" fill="none" ${dash}/><circle cx="${px}" cy="${py}" r="${active?5.2:3.8}" fill="${c}" stroke="white" stroke-width="1.5"/>`;
+    const desc=clock(e.t)+' '+e.title;
+    spots+=`<circle cx="${px}" cy="${py}" r="${small?11:14}" fill="transparent" data-spot="${e.i}" style="cursor:pointer"><title>${desc}</title></circle>`;
+    pins+=`<g role="button" tabindex="0" aria-pressed="${active}" data-pin="${e.i}" aria-label="${desc}" transform="translate(${bx} ${by})" style="color:${c}"><title>${desc}</title>
+      <rect x="${-half}" y="-22" width="${bw}" height="44" fill="transparent"/>
+      <rect class="pin" x="${-half+1}" y="-18" width="${bw-2}" height="36" rx="${small?17:6}" fill="${active?c:'white'}" stroke="${c}" stroke-width="${active?2:1.25}" ${dash}/>
+      ${label(0,5,small?pad(e.i+1):medium?clock(e.t):e.pin,'middle',`style="font-weight:600;fill:${active?'white':c};font-size:${medium?14:13}px"`)} </g>`;
+  });
+  const height=300+(lanes.length-1)*47;
+  $('#timeline').innerHTML=`<svg width="100%" height="${height}" role="group" aria-label="心率、姿态与事件时间轴">${chart}${spots}${pins}</svg>`+(medium?`<div class="pin-list">${events.map(e=>`<button data-event="${e.i}" aria-pressed="${e.i===selected}"><code>${small?pad(e.i+1)+' · ':''}${clock(e.t)}</code> ${e.pin}</button>`).join('')}</div>`:'');
+  $('#legend').innerHTML=poseNames.map((name,k)=>rec.minutes[k]&&(scope==='all'||period(k)===scope)?`<span><i style="background:${palette[k]}"></i>${name}</span>`:'').join('')+
+    (events.some(e=>e.st)?'<span class="st-key"><i></i>ST 偏移窗</span>':'');
+  setActive('scope',scope);
+}
+function chooseEvent(index,jump=false){
+  selected=index;
+  const e=rec.events[index];
+  if(scope!=='all'&&period(e.k)!==scope)scope=period(e.k);
+  lead=e.lead;offset=0;
+  $('#lead').value=lead;
+  drawTimeline();
+  const poseText=poseNames[e.k];
+  $('#verdict').innerHTML=`<div class="stamp"><time>${clock(e.t)}</time>${model(e.k)}</div>
+    <h3>${e.title}</h3>
+    <dl><div><dt>同步场景</dt><dd><strong>${poseText}</strong> · ${number(e.context)}</dd></div>
+    <div><dt>心电读数</dt><dd class="reading">${number(e.value)}</dd></div>
+    <div><dt>机制判定</dt><dd><b style="color:${colors[e.type]}">${mechanisms[e.type]}</b> · ${e.why}</dd></div>
+    <div><dt>行动建议</dt><dd>${number(e.act)}</dd></div></dl>
+    <div class="jump"><a class="link" href="#advice">查看处置建议 ↓</a><button class="link" data-see="${e.k}">查看对应姿态 ↓</button></div>`;
+  $('#window').innerHTML=e.pause?`<label for="offset">冲击前后各 60 秒 <output for="offset"></output></label><input type="range" id="offset" min="-55" max="55" value="0" step="1" aria-label="调整十秒观察窗"><button class="link" id="center">回到冲击时刻</button>`:'';
+  drawSignals();
+  if(jump)$('#evidence').scrollIntoView({block:'start'});
+}
+
+// Deterministic teaching signals, never a replay of an actual patient's recording.
+// Coordinates: 4 SVG units per grid mm, 100 units/s, 40 units/mV.
+const bell=(t,c,w)=>Math.exp(-.5*((t-c)/w)**2);
+const ramp=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const leadGain=[.6,1,.4,-.8,.1,.7,-.52,.55,1,1.12,1,.79];
+function complexes(e){
+  const rr=60/e.hr, beats=[];
+  const add=(t,pvc=false)=>beats.push({t,pvc});
+  if(e.pause){
+    for(let t=-2.05;t>=-61;t-=rr)add(t);
+    for(let t=.75;t<=61;t+=rr)add(t);
+  } else {
+    const variability=[.74,1.21,.8,1.38,.9,.69,1.09,.91,1.28];
+    for(let t=-.38,i=0;t>=-6;i++){
+      add(t);
+      t-=e.rise?60/(e.hr-e.rise):e.af?rr*variability[(i+2)%9]:rr;
+    }
+    if(e.pvc)add(-.38+rr*.68,true);
+    for(let t=-.38+rr*(e.pvc?2:1),i=0;t<=6;i++){
+      add(t);
+      t+=e.af?rr*variability[i%9]:e.rise?60/(e.hr-e.rise*(1-ramp(t,0,2.8))):rr;
+    }
+  }
+  return beats.filter(b=>Math.abs(b.t-offset)<5.7);
+}
+const postureGain=[.1,.12,.02,-.11,.04,.07,.2,.56,1,.8,.37,.13];
+function ecgPoint(t,e,beats,j){
+  let mv=.009*Math.sin(4*t);
+  const fibrillating=e.af&&(!e.rise||t>=0);
+  if(fibrillating)mv+=.028*Math.sin(42*t)+.014*Math.sin(59*t);
+  const gain=leadGain[j];
+  for(const b of beats){
+    const u=t-b.t;
+    if(u<-.26||u>.49)continue;
+    if(b.pvc){
+      mv+=gain*(1.17*bell(u,-.015,.036)-.86*bell(u,.068,.046)-.35*bell(u,.28,.068));
+      continue;
+    }
+    const st=e.st?(e.type==='posture'?postureGain[j]*ramp(t,-.7,.7):[.2,1,.8,-.6,-.3,.9,0,.05,.08,.22,.3,.28][j])*e.st:0;
+    const qrs=-.13*bell(u,-.027,.008)+1.05*bell(u,0,.011)-.31*bell(u,.029,.011);
+    const p=(e.af&&(!e.rise||b.t>0))?0:.103*bell(u,-.14,.023);
+    mv+=gain*(p+qrs+.23*bell(u,.256,.046))+st*ramp(u,.045,.068)*(1-ramp(u,.168,.24));
+  }
+  if(e.type==='artifact')mv+=(.32*Math.sin(t*118)+.19*Math.sin(t*187)+.22*Math.sin(t*17))*bell(t,0,1.05);
+  if(e.pause)mv+=.21*Math.sin(t*100)*bell(t,0,.07);
+  return mv;
+}
+function imuPoint(t,e){
+  const k=e.k,phi=t*(k===4?17:k===2?12:10.4);
+  const drift=.012*Math.sin(1.57*t);
+  if(e.pause){
+    const f=ramp(t,-.22,.29),impact=bell(t,0,.032);
+    return [.24*Math.sin(t*39)*bell(t,0,.28)+.3*f,-1+2*f+3.82*impact-.7*bell(t,.12,.044),.85*bell(t,-.022,.28)-.1*f];
+  }
+  if(e.rise||e.type==='posture'){
+    const angle=Math.PI/2*ramp(t,-.85,.8);
+    return e.rise?[Math.cos(angle),-Math.sin(angle)+.26*Math.sin(t*8)*bell(t,0,.63),.32*bell(t,-.3,.4)+drift]:[-Math.sin(angle),.08*Math.sin(4*t)*bell(t,0,.64),-Math.cos(angle)+drift];
+  }
+  if(k===6)return [drift,0,-1+drift];
+  if(k===8)return [1+drift,drift,.02];
+  const a=[0,.02,.23,.38,.85][k]||0;
+  return [a*.48*Math.sin(phi/2)+drift,-1+a*(Math.sin(phi)+.35*Math.cos(2*phi)),.08+a*.56*Math.cos(phi-.2)];
+}
+function templateStrip(e,j){
+  return '<div class="templates">'+['仰卧基线','既往左侧卧','翻身后'].map((s,i)=>{
+    const v=[0,.13,e.st][i],delta=v*postureGain[j];
+    const d=join(241,k=>`${k?'L':'M'}${k/2} ${(51-35*ecgPoint(k/240+.66,{...e,st:v},[{t:1}],j)).toFixed(2)}`);
+    return `<div>${s} <code>${delta>0?'+':''}${delta.toFixed(2)} mV</code><svg viewBox="0 0 120 74" aria-label="${s} ${lead} 模板"><path d="M0 51H120" stroke="#A1B5BC" stroke-dasharray="3 3"/><path d="${d}" stroke="${i?'#9A5B13':'#0A4E52'}" fill="none" stroke-width="1.6"/></svg></div>`;
+  }).join('')+'</div>';
+}
+function drawSignals(){
+  const e=rec.events[selected],j=leadNames.indexOf(lead),beats=complexes(e);
+  const start=offset-5, end=offset+5, gx=t=>60+100*(t-start);
+  const band=e.pause?[-2.05,.75]:e.pvc?[-.19,.38]:e.type==='artifact'?[-1,1]:e.type==='posture'?[0,1.45]:e.af?[.3,2.1]:e.rise?[-.3,1.2]:[-.4,.6];
+  let shade='';
+  if(band[1]>start&&band[0]<end)shade=`<rect x="${gx(Math.max(start,band[0]))}" width="${100*(Math.min(end,band[1])-Math.max(start,band[0]))}" y="0" height="310" fill="#DFB05A" fill-opacity=".2"/>`;
+  const paths=['','','',''],scale=e.pause?13:e.type==='artifact'?21:30;
+  for(let i=0;i<=2500;i++){
+    const t=start+i/250,prefix=(i?'L':'M')+(60+i*.4).toFixed(1)+' ';
+    paths[0]+=prefix+(79-40*ecgPoint(t,e,beats,j)).toFixed(2);
+    imuPoint(t,e).forEach((v,h)=>paths[h+1]+=prefix+(234-v*scale).toFixed(2));
+  }
+  const grid=join(11,i=>`<path d="M${60+i*100} 0V132m0 45V284" stroke="#B5C6C8" stroke-width=".85"/><text class="second" x="${60+i*100}" y="306" font-family="var(--data)" font-size="18" text-anchor="middle" fill="#43565B">${i}s</text>`);
+  const traces=paths.map((d,i)=>`<path d="${d}" fill="none" stroke="${['#13263A','#0A736D','#AA6A1C','#3E577C'][i]}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${i?1.9:1.85}"/>`).join('');
+  const begin=clock(e.t+start/60,true),finish=clock(e.t+end/60,true);
+  const span=begin+' – '+finish;
+  const axis=e.pause?3:e.type==='artifact'?2:1;
+  const caption=e.pause?'长 RR 2.8 s':e.pvc?'室早':e.af?'房颤':e.st?'ST 改变':e.rise?'起身':e.type==='artifact'?'体动干扰':'参照';
+  const highlights=e.st?beats.map(b=>{
+    if(b.pvc||b.t<start||b.t>end-.2||(e.type==='posture'&&b.t<.7))return '';
+    return `<path d="M${gx(b.t+.069)} ${79-40*ecgPoint(b.t+.1,e,beats,j)}h9" stroke="#A56516" stroke-width="3.5" stroke-linecap="round"/>`;
+  }).join(''):'';
+  const chart=`<svg viewBox="0 0 1080 314" role="img" aria-label="${span}，${lead} 导联模拟心电与同步三轴加速度">
+    <defs><pattern id="fine-grid" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M4 0H0V4" fill="none" stroke="#EACDCA" stroke-width=".65"/></pattern>
+    <pattern id="major-grid" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="url(#fine-grid)"/><path d="M20 0H0V20" fill="none" stroke="#DFABA9" stroke-width="1"/></pattern></defs>
+    <rect width="1080" height="132" fill="#FFFBF9"/><rect width="1080" height="132" fill="url(#major-grid)"/>
+    <rect y="177" width="1080" height="107" fill="#F4F8F9"/>${grid}${shade}
+    <rect y="132" width="1080" height="45" fill="white"/>
+    <g fill="#43565B" font-size="19"><g class="wave-key"><text x="0" y="162">三轴加速度</text><text x="180" y="162" fill="#0A736D">━ X</text><text x="265" y="162" fill="#905515">━ Y</text><text x="350" y="162" fill="#3E577C">━ Z</text></g>
+    ${[axis,0,-axis].map(n=>`<path d="M60 ${234-n*scale}h1000" stroke="#C8D8DB" stroke-dasharray="4 4"/><text x="48" y="${240-n*scale}" text-anchor="end">${n} g</text>`).join('')}
+    <text class="highlight-note" x="1060" y="162" text-anchor="end" fill="#925511">${shade?'金色标记 · '+caption:''}</text></g>
+    <path d="M8 79h9V39h20v40h11" fill="none" stroke="#142026" stroke-width="1.8"/>${traces}${highlights}
+    </svg>`;
+  $('#signals').innerHTML=`<div class="calibration"><time>${span}</time><code>25 mm/s · 10 mm/mV</code></div>${chart}`+
+    (e.type==='posture'?'<div class="comparison">'+lead+' 同导联 ST 模板对照</div>'+templateStrip(e,j):'');
+  if(e.pause)$('#window output').textContent=span;
+}
+
+const matrixCols=()=>shortNames.map((_,k)=>k).filter(k=>filter==='all'||period(k)===filter);
+function buildMatrix(){
+  setActive('filter',filter);
+  const cols=matrixCols(),day=filter!=='night',night=filter!=='day';
+  const heading=(k)=>`<th class="${k===6?'split':''}" scope="col">${shortNames[k]}</th>`;
+  const groups=(day?'<th scope="colgroup" colspan="6">白天日常活动（模型一）</th>':'')+
+    (night?'<th scope="colgroup" class="split" colspan="5">夜间卧姿与起夜（模型二）</th>':'');
+  function button(r,k){
+    const n=count(k,r),empty=!rec.minutes[k],type=cellType(r,k);
+    const clue=type==='posture'||type==='artifact';
+    const unit=rowUnits[r];
+    const status=n?fmt(n)+' '+unit:empty?'未记录':'未检出';
+    const rowMax=Math.max(1,...rec.matrix[r]);
+    const pct=n?Math.max(22,Math.round(Math.sqrt(n/rowMax)*100)):0;
+    const styles=n?`--tone:${colors[type]};--intensity:${pct}%`:'';
+    return `<td class="${k===6?'split':''} slot-${period(k)}"><button data-cell="${r}-${k}" class="${n?'positive':empty?'empty':'zero'} ${clue?'clue':''}" style="${styles}" aria-label="${rowNames[r]}，${poseNames[k]}，${status}">
+      <span class="mobile-label">${shortNames[k]}</span><span class="amount">${n?fmt(n):empty?'∕':'–'}</span></button></td>`;
+  }
+  $('#correlation').innerHTML=`<table class="matrix-${filter}" aria-label="心电异常与昼夜活动关联次数">
+    <thead><tr><th rowspan="2" scope="col">心电发现</th>${groups}</tr><tr>${cols.map(heading).join('')}</tr>
+    <tr class="mobile-summary"><th colspan="${cols.length+1}"><a href="#cell-info"><span id="selection"></span><strong>查看解读 ↓</strong></a></th></tr></thead>
+    <tbody>${rowNames.map((title,r)=>`<tr><th scope="row">${title}${rowSub[r]?`<small>${rowSub[r]}</small>`:''}</th>${cols.map(k=>button(r,k)).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+  if(!cell||!cols.includes(cell[1])){
+    const first=rec.events.find(e=>cols.includes(e.k)&&Object.keys(e.rows).length);
+    cell=first?[+Object.keys(first.rows)[0],first.k]:[0,cols[0]];
+  }
+  showCell(...cell);
+}
+function showCell(r,k){
+  cell=[r,k];
+  setActive('cell',r+'-'+k);
+  const events=matching(k,r),fallbackEvt=events[0]||rec.events.find(e=>e.k===k)||rec.events.find(e=>e.rows[r]);
+  const total=count(k,r),durationMin=rec.minutes[k],unit=rowUnits[r],type=cellType(r,k);
+  $('#selection').textContent=shortNames[k]+' · '+rowShort[r]+' / '+(total?fmt(total)+' '+unit:durationMin?'未检出':'未记录');
+  let bodyHtml='';
+  if(total){
+    const [diag,tip]=cellDiagnosis(r,k,total);
+    const stamp=events.length?`<time>${clock(events[0].t)}</time> ${events[0].value}；`:'';
+    bodyHtml=`<p>${stamp}${number(diag)}</p><p class="aux-tip"><b>辅助建议：</b>${number(tip)}</p>`;
+  } else {
+    bodyHtml=`<p>${durationMin?'监测期间该动作下未检出此类心电异常，整体表现平稳。':'本次 24 小时监测期间未记录到该项动作。'}</p>`;
+  }
+  const pill=total?`<span class="aux-pill" style="--tone:${colors[type]}">${mechanisms[type]}</span>`:'';
+  const auditBtn=total&&fallbackEvt?`<button class="link" data-audit="${fallbackEvt.i}">联查波形 ↑</button>`:'';
+  $('#cell-info').innerHTML=`<div><strong>${poseNames[k]} · ${rowNames[r]}${total?'　'+fmt(total)+' '+unit:''}${pill}</strong>${bodyHtml}</div><div>
+    ${auditBtn}<button class="link" data-see="${k}">查看 3D 姿态 ↓</button><a class="back-to-grid link" href="#correlation">返回矩阵 ↑</a></div>`;
+}
+
+// Each pose has separate shoulder, elbow, wrist, pelvis, knee and ankle anchors.
+// Local longitudinal/transverse frames keep the tapered fabrics and seams attached to each limb.
+const g=(transform,inner,attrs='')=>`<g transform="${transform}" ${attrs}>${inner}</g>`;
+const move=(x,y)=>`translate(${x} ${y})`;
+const use=(name,transform='')=>`<use href="#${name}" transform="${transform}"/>`;
+const path=(d,fill,attrs='')=>`<path d="${d}" fill="${fill}" ${attrs}/>`;
+const paint=name=>'url(#'+name+')';
+const ink=(d,stroke,width=1,attrs='')=>path(d,'none',`stroke="${stroke}" stroke-width="${width}" ${attrs}`);
+const shadow=(cx,cy,rx,ry,rot=0)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#contact-shadow)" transform="rotate(${rot} ${cx} ${cy})"/>`;
+function segment(a,b,r1,r2,mat,kind){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+  const rot=Math.atan2(-dx,dy)*180/Math.PI;
+  const w=(r1+r2)/2,wide=kind==='calf'?1.36:kind==='arm'?1.2:1.04;
+  const shape=`M${-r1} 0 C${-r1} ${-1.28*r1} ${r1} ${-1.28*r1} ${r1} 0 C${wide*r1} ${len*.32} ${r2*1.15} ${len*.73} ${r2} ${len} C${r2} ${len+1.22*r2} ${-r2} ${len+1.22*r2} ${-r2} ${len} Q${-wide*w} ${len*.43} ${-r1} 0Z`;
+  const isSkin=mat==='arm';
+  let s=path(shape,paint(mat),isSkin?'stroke="#839CAA" stroke-width=".48"':'');
+  s+=path(`M${-r1*.75} 0Q${-r1*.4} ${-r1*.75} 0 ${-r1*.76}Q${-w*.51} ${len*.3} ${-r2*.62} ${len*.86}Z`,'white','opacity=".11"');
+  if(!isSkin){
+    s+=ink(`M${-r1*.78} 0Q${-wide*w*.91} ${len*.5} ${-r2*.69} ${len}`,'#B7D5DB',.55,'opacity=".5"');
+    s+=path(`M${r2} ${len-11}l${-1.45*r2} 7 9-2-4 4 6-1-5 3 ${r2*.65} 1Z`,'#10243B','opacity=".38"');
+  }
+  if(kind==='sleeve'||kind==='calf'){
+    const y=len-3;
+    s+=ink(`M${-r2} ${y-3}Q0 ${y+1} ${r2} ${y-3}`,paint('hem'),2.3);
+    s+=ink(`M${-r2} ${y}Q0 ${y+4} ${r2} ${y}`,'#AFBCCA',.7);
+  }
+  return g(move(...a)+' rotate('+rot+')',s);
+}
+function leg([hip,knee,ankle,angle],far=false){
+  const mat=far?'shadowcloth':'trouser';
+  return segment(hip,knee,15.4,10.5,mat,'thigh')+
+    segment(knee,ankle,10,6.8,mat,'calf')+
+    use('shoe',move(...ankle)+' rotate('+angle+') scale(.93)');
+}
+function arm([shoulder,elbow,hand,angle],far=false){
+  const end=shoulder.map((v,i)=>v*.39+elbow[i]*.61);
+  const arm=segment(shoulder,elbow,9.5,6.7,'arm','arm')+segment(elbow,hand,6.9,4.1,'arm','arm')+
+    use('hand',move(...hand)+' rotate('+angle+')')+
+    segment(shoulder,end,11.8,10,far?'shadowcloth':'trouser','sleeve');
+  return far?g('',arm,'filter="url(#shade)"'):arm;
+}
+function trunk([x,y,angle,sx=1,sy=1],mode='front',tilt=0){
+  const side=mode==='side',back=mode==='back';
+  const shirt=path('M-11-4Q-29-1-29 14C-30 30-20 48-21 60L-24 77Q-7 85 21 80L19 63Q20 50 29 33C36 13 27 4 13-1Z','url(#fabric)')+
+    path('M-27 13Q-17 45-4 46L-16 46 3 57-9 56 8 66-6 64 14 74-22 72Q-18 51-27 13Z','#101E32','opacity=".57"')+
+    path('M12 4Q35 6 29 32L22 45 26 31 21 33Q30 18 12 4M-19 35Q-5 40 15 38Q-3 43-19 38Z','#A2BAC8','opacity=".28"')+
+    ink('M-23 74Q-4 81 20 77M-24 77Q-3 84 21 80','#7595AC',.8)+
+    ink('M14 1Q24 6 26 15M-12-2Q-25 8-22 19','#B4CBD5',.55);
+  const neck=path('M-10-20Q-9-3-15 0Q-2 13 13 6L11-12Z',paint('skin'))+
+    path('M-9-18L11-10 11 0Q0 0-9-12Z','#60768C','opacity=".55"')+
+    ink('M-15-1Q-7 9 10 8Q17 7 13 1','#10223A',3.8)+
+    ink('M-16 1Q-4 13 13 9','#B7D7D7',.8);
+  const face=use('face',`translate(3 -19) rotate(${tilt}) scale(${side||back?-.52:.52} .52) translate(-123 -42)`);
+  const backHead=path('M-12-6Q-21-12-15-29Q-9-43 9-36Q24-32 20-17L14-6 7-11Q4-6-12-6Z',paint('graphite'))+
+    ink('M-11-31Q3-40 14-29M-6-30Q8-35 15-24','#7993A9',.65);
+  const chest=use('patch-front',`translate(${side?-7:10} 24) rotate(-13) scale(.41)`);
+  const backPatch=`<g opacity=".8"><circle cx="3" cy="24" r="14" fill="none" stroke="#F9D593" stroke-dasharray="2 2"/>${use('patch-front','translate(3 24) scale(.37)')}</g>`;
+  return g(`translate(${x} ${y}) rotate(${angle}) scale(${sx} ${sy})`,shirt+neck+(back?backHead:face)+(back?backPatch:chest));
+}
+function human(p){
+  return leg(p.farLeg,true)+arm(p.farArm,true)+leg(p.leg)+trunk(p.body,p.mode,p.head||0)+arm(p.arm);
+}
+const figures={
+  1:{body:[163,63,1],head:1,farLeg:[[174,138],[178,193],[189,249],-3],leg:[[151,139],[146,197],[141,254],4],
+    farArm:[[181,77],[192,115],[191,151],5],arm:[[145,76],[137,114],[141,154],-6]},
+  2:{body:[166,62,5],head:-4,farLeg:[[170,136],[153,189],[105,225],35],leg:[[148,138],[183,190],[207,247],-10],
+    farArm:[[183,74],[211,105],[246,94],-98],arm:[[146,72],[115,105],[101,141],14]},
+  3:{body:[168,54,12],head:-7,farLeg:[[161,128],[154,181],[116,226],17],leg:[[142,129],[201,138],[195,192],-4],
+    farArm:[[181,69],[209,99],[235,75],-116],arm:[[148,62],[125,97],[144,128],-34]},
+  4:{body:[184,65,23],head:-14,farLeg:[[163,136],[201,170],[234,217],13],leg:[[146,134],[122,184],[61,171],66],
+    farArm:[[195,83],[228,105],[245,71],-124],arm:[[162,68],[119,80],[102,117],22]},
+  5:{body:[165,54,-4],head:-9,farLeg:[[181,129],[212,172],[188,217],29],leg:[[157,130],[135,179],[99,210],46],
+    farArm:[[181,70],[214,48],[242,22],-133],arm:[[145,65],[111,47],[82,23],133]},
+  9:{body:[199,61,16],head:-9,farLeg:[[187,136],[220,178],[211,233],0],leg:[[168,135],[181,195],[165,246],1],
+    farArm:[[213,81],[230,117],[231,153],3],arm:[[177,68],[155,104],[127,134],32]},
+  0:{body:[123,111,-58,1,.95],head:12,farLeg:[[191,140],[242,139],[284,183],-62],leg:[[177,159],[226,165],[262,204],-56],
+    farArm:[[145,103],[181,113],[212,121],-78],arm:[[127,134],[155,161],[192,158],-85]},
+  6:{body:[112,120,-70,1.04,1.04],head:-4,farLeg:[[188,139],[244,154],[300,171],-82],leg:[[179,160],[229,180],[282,195],-71],
+    farArm:[[130,108],[169,113],[204,126],-69],arm:[[116,142],[145,168],[181,180],-70]},
+  7:{body:[110,120,-67,1,.99],mode:'side',head:-10,farLeg:[[181,143],[206,189],[260,189],-28],leg:[[177,152],[203,199],[266,199],-24],
+    farArm:[[122,132],[101,161],[70,140],108],arm:[[137,110],[165,135],[146,163],30]},
+  8:{body:[108,120,-71,1,1.01],mode:'side',head:-14,farLeg:[[181,137],[216,176],[271,179],-35],leg:[[177,153],[205,199],[263,191],-20],
+    farArm:[[118,132],[97,158],[69,137],115],arm:[[135,108],[161,138],[132,164],61]},
+  10:{body:[112,123,-70,1.03,1],mode:'back',farLeg:[[190,139],[244,155],[297,171],-68],leg:[[176,159],[227,178],[275,193],-55],
+    farArm:[[130,109],[108,85],[77,102],70],arm:[[118,145],[88,170],[59,141],136]}
+};
+function platform(k){
+  let s=`<g class="ground" fill="none" stroke="#D1DEE2"><ellipse cx="176" cy="255" rx="147" ry="34"/><ellipse cx="176" cy="255" rx="137" ry="29" stroke-dasharray="3 4"/>${shadow(174,253,127,24)}</g>`;
+  if(k>=6&&k!==9){
+    return s+use('bed')+shadow(186,157,133,29,21);
+  }
+  if(k===0)return s+
+    path('M44 90L106 57 203 121 313 169 316 195 261 224 154 196 44 113Z',paint('welt'))+
+    path('M44 90L104 57Q110 54 118 58L196 119 312 165Q322 170 312 176L264 201Q257 205 249 202L156 166 52 99Z',paint('porcelain'),'stroke="#B5C6D3"')+
+    path('M48 105L156 178 260 215 314 185 314 194 260 225 156 189 49 118Z',paint('bevel'))+
+    ink('M49 106L156 178 260 215 314 185',paint('brass'),1.5)+shadow(174,155,126,24,29);
+  if(k===3){
+    return s+join(3,i=>g(move(45+i*66,240-i*36),
+      path('M0 0L40-21 107-6 67 16Z',paint('porcelain'),'stroke="#9DAFBE" stroke-width=".6"')+
+      path('M0 0L67 16V33L0 17Z',paint('welt'))+
+      path('M67 16L107-6V12L67 33Z',paint('bevel'))+
+      ink('M0 1L67 17 107-5',paint('brass'),2)));
+  }
+  if(k===9)return s+g('translate(1 83) scale(.69)',use('bed'))+
+    g('translate(1 22) scale(.74)',human({body:[111,78,5],farLeg:[[117,155],[173,173],[178,230],2],leg:[[99,154],[147,185],[146,244],1],
+      farArm:[[125,90],[145,126],[166,157],-31],arm:[[92,93],[95,128],[103,166],-12]}),'opacity=".28"');
+  return s;
+}
+function motion(k){
+  const arc=(d,gold=false)=>ink(d,gold?'#B17B33':'#137672',1.5,`marker-end="url(#arrow-${gold?'gold':'teal'})"`);
+  const trail=d=>ink(d,'#458D89',1.2,'class="flowline" stroke-dasharray="3 5"');
+  switch(k){
+    case 0:return arc('M49 155L133 213')+trail('M38 151L129 219');
+    case 1:return arc('M73 214V77')+trail('M66 213V77');
+    case 2:return trail('M55 222Q84 181 118 214M165 236Q215 198 255 239')+
+      arc('M62 246h23q5-7 10 0h6l3-13 5 26 3-13h16q6-8 12 0h6l4-13 5 26 3-13h22');
+    case 3:return arc('M224 205L299 121',true)+trail('M221 198L292 118');
+    case 4:return join(3,i=>trail(`M${35+7*i} ${115+10*i}q34-9 55-6`))+
+      arc('M242 157Q269 178 275 217',true)+join(3,i=>ink(`M${211-5*i} ${232+6*i}q32 13 ${58+10*i} 0`,'#B17B33',1,'opacity=".7"'));
+    case 5:return join(4,i=>`<ellipse class="heart-wave" cx="162" cy="248" rx="${35+i*27}" ry="${8+6*i}" stroke="#B17B33" fill="none" stroke-width="${1.6-i*.28}" style="animation-delay:-${i*.4}s"/>`)+arc('M253 215V144',true);
+    case 6:return trail('M83 63Q139 31 209 62')+arc('M112 86Q151 57 194 78');
+    case 7:return arc('M138 129Q102 96 126 72',true)+ink('M116 71H64','#B17B33',.9)+
+      `<circle cx="135" cy="139" r="13" stroke="#E1B771" fill="none" stroke-dasharray="2 2"/><text x="55" y="61" fill="#9A5B13" font-size="11">V3 / V4 胸壁投影</text>`;
+    case 8:return trail('M69 60Q127 39 170 69')+arc('M71 77Q131 51 167 88');
+    case 9:return arc('M99 80Q138 36 168 39',true)+trail('M100 70Q122 39 161 32');
+    case 10:return trail('M138 132L94 55H37')+`<text x="36" y="47" fill="#43565B" font-size="11">胸前贴片透视</text>`;
+  }
+}
+function triad(k){
+  const axes=k===8?[[0,30],[-29,-10],[22,-21]]:k===7?[[0,-31],[-27,16],[28,10]]:
+    k===10?[[26,-12],[-25,-12],[0,30]]:k===0||k===6?[[28,12],[-26,13],[0,-32]]:[[28,11],[0,-32],[-25,14]];
+  const down=k!==8&&k!==10?'M0 0V31':'M8 3V32';
+  return g(move(301,61),`<circle r="38" fill="#F6FAFA" stroke="#D5DFE3" stroke-width=".75"/><ellipse rx="37" ry="12" fill="none" stroke="#C6D7DA" stroke-dasharray="2 2"/>`+
+    axes.map(([x,y],i)=>ink(`M0 0L${x*.8} ${y*.8}`,'#137672',1.25,'marker-end="url(#arrow-teal)"')+
+    `<text x="${x*1.1}" y="${y*1.08+3}" font-size="10" fill="#0A4E52" text-anchor="middle">${'XYZ'[i]}</text>`).join('')+
+    ink(down,'#B17B33',1.5,'marker-end="url(#arrow-gold)"')+
+    '<circle r="3.9" fill="url(#sun)" stroke="#B17B33" stroke-width=".45"/><text x="15" y="31" fill="#9A5B13" font-size="12">g</text>');
+}
+function figure(k){
+  const badge=['静卧参照','直立基线','步频脉冲','向上负荷','高频冲击','冲击 > 3 g','ST 基线模板','左侧卧模板','对侧参照','离床 · 心率 ↑','俯卧姿态'][k];
+  const mirror=k===8,bb=badge.length*11+20;
+  let art=platform(k)+human(figures[k]);
+  if(k===0||k>=6)art=art.replaceAll('#shoe','#sock');
+  const tone=[3,4,5,7,9].includes(k)?'#9A5B13':'#0A4E52';
+  return `<svg viewBox="0 0 360 300" class="arrival" role="img" aria-label="${poseNames[k]}，佩戴胸骨贴片与三轴重力投影示意">
+    ${mirror?g('translate(360 0) scale(-1 1)',art):art}
+    ${motion(k)}${triad(k)}
+    ${g(move(k===5?224:13,k===5?109:9),`<rect width="${bb}" height="22" rx="4" fill="white" stroke="${tone}" stroke-opacity=".52" stroke-width=".7" ${k===10?'stroke-dasharray="3 2"':''}/><text x="${bb/2}" y="15" text-anchor="middle" fill="${tone}" font-weight="600" font-size="10.8">${badge}</text>`)}
+  </svg>`;
+}
+
+const poseInfo=[
+ ['识别准确度 99.6%','Z 轴为主 · 日间静卧','日间静卧低体动状态，为评估活动后心率恢复与 ST 段回落提供清晰基线。'],
+ ['坐站区分 86%','Y ≈ −1 g · 静态直立','覆盖日常静坐与静站场景，结合起身过渡特征细化区分坐站，精准捕捉静息期心律变化。'],
+ ['识别准确度 93.6%','Y ≈ −1 g · 规律步频','稳定步频同步累计全天步数，直观呈现步行时长与心率、室早及 ST 段的负荷关系。'],
+ ['识别准确度 93.6%','Y 轴周期变化 · 垂直负荷','识别垂直攀登高负荷时段，精准对齐多导联 ST 偏移与频发室早，锁定劳力性异常触发点。'],
+ ['识别准确度 97.8%','高步频 · 重复冲击','识别高步频剧烈运动，同步剥离落地冲击造成的基线伪差，保障真实心搏统计准确度。'],
+ ['识别准确度 97.0%','强冲击联查 · 前后各 60 秒','检测到强冲击与重力轴倒转时，自动回溯前后各 60 秒 12 导联原波，快速排查停搏与晕厥线索。'],
+ ['识别灵敏度 98.2%','Z ≈ −1 g · 稳定仰卧','最稳定的主睡眠体位，用于建立个体仰卧位 ST 基线模板，并在静息窗同步监测夜间呼吸率。'],
+ ['识别灵敏度 98.8%','X ≈ −1 g · 左侧卧','左侧卧时心脏贴近胸壁，易引起 V3、V4 导联体位性 ST 偏移；自动调取仰卧与既往左侧卧模板对照复核。'],
+ ['识别灵敏度 89.9%','X ≈ +1 g · 右侧卧','对称侧卧睡眠姿态，与左侧卧形成直观体位对照，同步追踪夜间翻身频次与静息呼吸趋势。'],
+ ['识别特异度 99.9%','卧位 → 直立 · 夜间起夜','精准捕捉夜间离床起立时刻，对齐起身前后心率跃升与 RR 间期，辨别起立心率骤升与夜间房颤。'],
+ ['辅助体位识别','Z ≈ +1 g · 胸贴朝向床面','夜间占比较低的俯卧睡姿，贴片朝向床面（图中透视示意），为夜间完整卧姿分布提供补充对照。']
+];
+const poseAdvice={
+ A:['保留短时静卧，记录静息时是否仍有胸闷。','轻度静坐办公可保留，起立时放慢动作。','每次缓步 10–15 分钟，心率 < 105 bpm，有不适即停。','暂停爬楼，改乘电梯，优先复核 08:42 下壁 ST 变化。','暂缓慢跑和快跑，待心内科评估。','暂缓跳跃等高冲击活动。','可优先仰卧，作为夜间 ST 复核参照。','建议减少长时间左侧卧，夜间左侧卧占比控制在 15% 以内。','可与仰卧交替，记录胸部不适。','先躺 30 秒、坐 30 秒，再扶稳起身。'],
+ B:['记录静息心悸的起止时间。','静坐也有房颤线索，保留症状日记。','平地缓步，全天累计不超过 6,000 步。','减少突然加速，爬楼前先咨询医生。','暂避冲刺跑，复核慢跑段被隔离的信号。','避免剧烈跳跃，优先平地缓步。','观察有效覆盖下的呼吸趋势，记录心悸。','按舒适度调整卧姿，记录心悸发生时间。','侧卧转起身时先坐稳，再站立。','避免突然离床，床沿静坐 30 秒后再慢起。'],
+ C:['头晕时及时坐下或躺下，请人协助。','先确认没有头晕，再扶稳起立。','避免长距离独行，必要短程由家人陪同。','立即暂停独自爬楼和登高。','复核前暂停快跑和慢跑。','暂停跳跃与登高，立即就医核对 16:08 前后波形。','携 01:52 心动过缓原波，评估传导功能。','按舒适度选卧姿，记录有无夜间不适。','右侧卧期平稳，仍需复核白天长间歇。','夜间请家人陪同，先坐稳再慢起。']
+};
+const poseOrder={day:[2,3,4,1,0,5],night:[6,7,8,9,10]};
+function showPose(k,jump=false){
+  const mode=period(k);
+  if($('#poses').dataset.shown!==mode){
+    $('#poses').dataset.shown=mode;
+    $('#poses').innerHTML=poseOrder[mode].map(p=>`<button data-pose="${p}">${poseNames[p]}</button>`).join('');
+  }
+  pose=k;setActive('mode',mode);setActive('pose',k);
+  $('#stage').innerHTML=figure(k);
+  const [bench,axis,explain]=poseInfo[k],mins=rec.minutes[k],day=k<6;
+  const pct=(mins*100/(day?rec.day:1440-rec.day)).toFixed(1);
+  const events=matching(k),abnormal=rowShort.filter((_,r)=>count(k,r)>0);
+  const rr=rec.breath[k],turns=rec.turns.filter(b=>b.k===k).length;
+  const riseCount=rec.intervals.filter(b=>b.k===9).length;
+  const pulse=rec.hr.filter((_,i)=>timelinePose(i)===k);
+  const hr=mins?Math.round(pulse.reduce((a,b)=>a+b,0)/mins)+' bpm':'未记录';
+  const associated=rowShort.map((label,r)=>{
+    const n=count(k,r);
+    return n?[label,fmt(n)+' '+rowUnits[r]].join(' '):'';
+  }).filter(Boolean).slice(0,4);
+  const load=day?(k===5?events.length+' 次瞬态':k>1?fmt(rec.steps[k])+' 步':'低体动'):k===9?riseCount+' 次离床':'翻入 '+turns+' 次';
+  const breath=rr?`夜间/静息呼吸率 ${rr[0]} 次/分 · 有效覆盖 ${rr[1]}%`:k===10?'本次监测未检出该卧姿静息段':'运动时段 · 暂不计入静息呼吸率';
+  $('#axis').innerHTML=number(k===5&&mins?'峰值 > 3.6 g · 重力轴倒转':axis);
+  $('#telemetry').innerHTML=`<div class="tele-top"><span class="tag">${model(k)}</span><span>病例 <code>${id}</code></span></div>
+    <div class="pose-title"><h3>${poseNames[k]}</h3><strong>${number(bench)}</strong></div>
+    <dl class="metrics"><div><dt>累计时长</dt><dd>${mins?number(duration(mins)):'未记录'}</dd><dt>${day?'白天':'夜间'}占比 ${number(pct+'%')}</dt></div>
+    <div><dt>同期平均心率</dt><dd>${number(hr)}</dd><dt>${mins?number(load):'无有效片段'}</dt></div>
+    <div><dt>关联心电事件</dt><dd>${abnormal.length?associated.map(s=>'<span>'+number(s)+'</span>').join(''):mins?'未检出':'无数据'}</dd></div></dl>
+    <div class="tele-resp">${mins?number(breath):'本次监测未出现该动作'}${k===5&&mins?' · 时长按所在分钟统计':''}</div>
+    <p>${explain}</p>
+    ${events.length?`<div class="tele-events">${events.map(e=>`<button class="link" data-audit="${e.i}"><time>${clock(e.t)}</time>${e.pin} ↑</button>`).join('')}</div>`:''}
+    <div class="recommend">${number(poseAdvice[id][k]||'优先采用舒适的仰卧或右侧卧睡姿。')} <a href="#advice" aria-label="转至个体化建议">↓</a></div>`;
+  $('#model-note').innerHTML=day?'白昼活动模型同步识别 6 类日常动作，结合起身过渡特征可细化区分静坐与静站，并同步累计步数负荷。':
+    `夜间卧姿模型同步识别 5 种睡眠体位与起夜状态（总体一致率 95.9%）；本夜共记录卧姿翻身 ${rec.turns.length} 次（${(rec.turns.length*60/(1440-rec.day)).toFixed(1)} 次/小时），离床起夜 ${riseCount} 次。`;
+  if(jump)$('#daynight').scrollIntoView({block:'start'});
+}
+
+const plan={
+  A:{
+    summary:'下壁 ST 压低与频发室早高度集中在白天爬楼、慢跑及连续快走时段，呈明确<strong>劳力相关性</strong>；夜间则同步呈现出左侧卧体位性 ST 波动、起夜短阵房颤与仰卧一度房室阻滞。建议分层管控白天活动负荷、优化夜间睡姿与起夜节奏，并携重点时段原波复核。',
+    actions:[
+      '近期暂停爬楼梯、慢跑与快跑；平地缓步控制在每次 10–15 分钟，日步数暂控 4,000–5,000 步，活动心率保持在 105 bpm 以下，如感胸闷或心悸立即休息。',
+      '睡眠优先选择仰卧或右侧卧，减少长时间左侧卧。两次起夜心率均跃升 32 bpm，建议起夜遵循「醒后躺 30 秒 → 床沿坐 30 秒 → 扶稳慢起」。',
+      '日间静卧、静态直立与短时平地缓步期波形平稳，未见 ST 改变或室早集聚。可安心保留日常静坐办公、短时休息及餐后 10 分钟平地缓步。',
+      '建议携带 08:42 爬楼与 14:26 快走时段 II、III、aVF 原波至心内科复核，评估心肌缺血与室早负荷；同步对照 02:16 仰卧与左侧卧 V3、V4 模板。'
+    ],
+    targets:[[0,15,'≤ 15 min'],[4000,5000,'4,000–5,000 步'],[0,105,'< 105 bpm'],[0,15,'< 15%']],
+    hints:['本日最长连续步行 26 分钟，建议拆分为多次 10–15 分钟平地缓步。','将日常出行拆为短程，上下楼路段优先改乘电梯。','活动心率接近 105 bpm 时主动放缓步速，不必等到出现不适。','优先仰卧或右侧卧睡眠，减少左侧卧对胸壁导联的体位影响。']
+  },
+  B:{
+    summary:'静坐与步行期间检出短阵房颤，03:28 夜间离床后诱发<strong>持续 18 分钟的快速心室率房颤（峰值 136 bpm）</strong>；慢跑段已自动隔离 34 次体动伪差。建议放缓起夜动作、控制日间负荷并尽快评估节律管理方案。',
+    actions:[
+      '暂停冲刺跑、剧烈跳跃及突发高强度运动；日常步行保持平稳步速，全天总步数控制在 6,000 步以内，出现心悸或气短立即坐下休息。',
+      '夜间离床避免猛然站起，遵循「躺 30 秒 → 床沿静坐 30 秒 → 扶稳慢起」。仰卧静息期呼吸率 15.2 次/分（有效覆盖 71.4%），整体平稳。',
+      '日常无不适时可保留轻度室内活动与平地缓步；建议记录静息心悸的起止时间，便于复诊对照。',
+      '尽快至心内科复核 03:28–03:46 快速房颤及白天短阵房颤（全天累计 26 分钟），结合个体风险评估节律控制与抗凝管理方案。'
+    ],
+    targets:[null,[0,6000,'≤ 6,000 步'],null,null],
+    hints:['放缓步行节奏，避免长时间连续赶路，单次时长按体感舒适度调节。','减少高强度慢跑冲刺，日步数暂控 6,000 步以内。','重点关注夜间起夜后的快速心室率（136 bpm），优先改善起夜过渡。','睡眠体位按舒适度选择，核心重点是避免夜间突然起身。']
+  },
+  C:{
+    summary:'16:08 检测到高冲击瞬态（> 3.6 g）并紧邻<strong>2.8 秒长 RR 间歇</strong>，需优先排查心源性晕厥与传导异常；夜间仰卧最低心率 44 bpm。建议立即暂停高风险活动，由家人陪同携原波就医。',
+    actions:[
+      '立即暂停独自登高、爬楼、快跑与跳跃，避免长距离独行；如感头晕或眼前发黑，第一时间坐下或平躺并呼叫身边人协助。',
+      '夜间仰卧期出现规则窦性心动过缓，右侧卧期相对平稳；起夜建议由家人照看，醒后先床沿坐稳再缓慢起身。',
+      '普通短程步行与静坐期节律规整，复诊前建议以静卧与室内轻度休息为主，必要外出由家人陪同。',
+      '尽快携 16:07–16:09 冲击前后各 60 秒 12 导联原波及 01:52 夜间心动过缓原波至心内科，专项评估窦房结与房室传导功能。'
+    ],
+    targets:[null,null,null,null],
+    hints:['复诊前避免长距离独行，以家人陪同下的必要短程移动为限。','复诊评估前以静养为主，暂不设定步数训练目标。','优先携带 16:08 冲击前后各 60 秒原波排查长 RR 间歇。','睡姿保持舒适即可，复诊同步评估夜间窦性心动过缓。']
+  }
+};
+const adviceTitles=['白天活动限制','夜间卧姿与起夜','可保留的日常活动','医生复核与复诊'];
+const budgetNames=['单次连续步行时长','日均步行步数','日常活动心率上限','夜间左侧卧占比'];
+function budgetFocus(i){
+  setActive('budget',i);
+  $('#budget-info').innerHTML=`<div><strong>${budgetNames[i]}</strong><p>${number(plan[id].hints[i])}</p></div><button class="link" data-see="${[2,2,id==='A'?3:id==='B'?4:5,7][i]}">回看对应姿态 ↑</button>`;
+}
+function drawAdvice(){
+  const p=plan[id];
+  // Annotate only text nodes so a leading number never consumes markup.
+  const summary=$('#synthesis');
+  summary.innerHTML=p.summary;
+  const walker=document.createTreeWalker(summary,NodeFilter.SHOW_TEXT);
+  const texts=[];
+  while(walker.nextNode())texts.push(walker.currentNode);
+  for(const text of texts){
+    const span=document.createElement('span');
+    span.innerHTML=number(text.data);
+    text.replaceWith(...span.childNodes);
+  }
+  $('#priorities').innerHTML=p.actions.map((s,i)=>`<article><h4><span>${pad(i+1)}</span>${adviceTitles[i]}</h4><p>${number(s)}</p>
+    ${i===3?`<div class="tele-events">${rec.events.filter(e=>e.type!=='ref').map(e=>`<button class="link" data-audit="${e.i}"><time>${clock(e.t)}</time>${e.pin} ↑</button>`).join('')}</div>`:''}</article>`).join('');
+  const actual=[rec.longest,rec.totalSteps,rec.peak,Math.round(rec.minutes[7]*100/(1440-rec.day))];
+  $('#budget').innerHTML='<div class="budget-labels"><span>监测指标</span><span>本日实测负荷</span><span class="key"><i></i>实测值 <i></i>建议范围</span><span>建议安全区间</span></div>'+
+    actual.map((n,i)=>{
+      const target=p.targets[i],max=[30,12000,160,100][i],unit=[' min',' 步',' bpm','%'][i],pos=Math.min(98,n/max*100);
+      const exceeds=target&&(n>target[1]||(n===target[1]&&target[2].startsWith('<')));
+      const goal=target?`<i class="zone" style="left:${100*target[0]/max}%;width:${100*(target[1]-target[0])/max}%"></i>`:'';
+      return `<button data-budget="${i}" class="${exceeds?'above':''}"><span>${budgetNames[i]}</span><strong>${number(fmt(n)+unit)}</strong>
+      <span class="ruler" aria-hidden="true"><i class="bar" style="width:${pos}%"></i>${goal}<i class="marker" style="left:${pos}%"></i></span>
+      <span class="goal">${target?number(target[2]):i===3?'未设限制':'待医生评估'}</span></button>`;
+    }).join('');
+  budgetFocus(id==='A'?0:id==='B'?1:2);
+}
+
+function changeCase(next){
+  id=next;rec=records[id];
+  rec.hr=heartTrace();
+  scope=filter='all';cell=null;
+  setActive('case',id);
+  drawFacts();
+  chooseEvent(rec.focus);
+  buildMatrix();
+  showPose(rec.firstPose);
+  drawAdvice();
+}
+function createPlate(){
+  $('#graduations').innerHTML=join(144,i=>{
+    const a=i*Math.PI/72,maj=i%6===0,r=maj?13:i%2?5:8;
+    const p=(rx,ry)=>[(Math.cos(a)*rx).toFixed(2),(Math.sin(a)*ry).toFixed(2)].join(' ');
+    return ink('M'+p(210,116)+'L'+p(210-r,116-.6*r),maj?'#F1D69D':'#D7B781',maj?1.4:.75,maj?'':'opacity=".76"');
+  });
+  $('#leads').innerHTML=join(11,i=>`<use href="#ribbon" transform="translate(${(i+1)*1.65} ${(i+1)*3})" opacity="${.78-i*.05}" stroke-width="${i===10?1.7:1.08}" ${i===10?'stroke="url(#brass)"':''}/>`);
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const menu=$('.menu');
+const viewer=$('#viewer');
+function toggleMenu(open){menu.setAttribute('aria-expanded',open)}
+function pause(){
+  const stopped=document.body.classList.toggle('paused');
+  const label=stopped?'继续演示':'暂停演示';
+  all('.play').forEach(b=>{
+    b.title=label;b.setAttribute('aria-label',label);
+    if(b.querySelector('span'))b.querySelector('span').textContent=label;
+  });
+}
+function expand(){
+  $('#viewer-title').textContent='同步心电 · '+lead+' 导联';
+  $('.enlarged').innerHTML=$('#signals').innerHTML.replaceAll('fine-grid','zoom-fine').replaceAll('major-grid','zoom-major');
+  viewer.showModal();
+  $('.enlarged').scrollLeft=0;
+}
+viewer.addEventListener('close',()=>$('.enlarged').replaceChildren());
+document.addEventListener('click',event=>{
+  const b=event.target.closest('button,[data-pin],[data-spot],a');
+  if(b!==menu)toggleMenu(false);
+  if(event.target.closest('#signals>svg'))return expand();
+  if(!b)return;
+  const d=b.dataset;
+  if(b===menu)return toggleMenu(menu.getAttribute('aria-expanded')!=='true');
+  if(b.classList.contains('play'))return pause();
+  if(b.id==='expand')return expand();
+  if(b.id==='close-viewer')return viewer.close();
+  if(b.id==='center'){offset=0;$('#offset').value=0;return drawSignals()}
+  if(d.case)return changeCase(d.case);
+  if(d.scope){
+    scope=d.scope;
+    const list=visibleEvents(),next=list.find(e=>e.i===selected)||list.find(e=>e.i===rec.focus)||list.find(e=>e.type!=='ref')||list[0];
+    return chooseEvent(next.i);
+  }
+  if(d.pin!==undefined||d.event!==undefined||d.spot!==undefined)return chooseEvent(+(d.pin??d.event??d.spot));
+  if(d.filter){filter=d.filter;return buildMatrix()}
+  if(d.cell)return showCell(...d.cell.split('-').map(Number));
+  if(d.mode&&period(pose)!==d.mode)return showPose(poseOrder[d.mode][0]);
+  if(d.pose!==undefined)return showPose(+d.pose);
+  if(d.budget!==undefined)return budgetFocus(+d.budget);
+  if(d.see!==undefined)return showPose(+d.see,true);
+  if(d.audit!==undefined)return chooseEvent(+d.audit,true);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){toggleMenu(false);menu.focus()}
+  const pin=e.target.closest('[data-pin]');
+  if(pin&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();chooseEvent(+pin.dataset.pin);
+    $('[data-pin="'+selected+'"]').focus({preventScroll:true});
+  }
+});
+$('#lead').innerHTML=leadNames.map(s=>'<option>'+s+'</option>').join('');
+$('#lead').addEventListener('change',e=>{lead=e.target.value;drawSignals()});
+$('#window').addEventListener('input',e=>{offset=+e.target.value;drawSignals()});
+createPlate();
+changeCase('A');
+let lastWidth=0;
+new ResizeObserver(entries=>{
+  const w=entries[0].contentRect.width;
+  if(w!==lastWidth){lastWidth=w;drawTimeline()}
+}).observe($('#timeline'));
+const visibility=new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.classList.toggle('offscreen',!entry.isIntersecting);
+});
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('inactive',document.hidden));
+all('[data-tilt]').forEach(fig=>{
+  visibility.observe(fig);
+  const plane=fig.querySelector('.plane');
+  fig.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||reduced.matches||document.body.classList.contains('paused'))return;
+    const {left,top,width,height}=fig.getBoundingClientRect();
+    const angle=+fig.dataset.tilt;
+    plane.style.setProperty('--rx',((.5-(e.clientY-top)/height)*2*angle)+'deg');
+    plane.style.setProperty('--ry',(((e.clientX-left)/width-.5)*2*angle)+'deg');
+  });
+  fig.addEventListener('pointerleave',()=>{plane.style.removeProperty('--rx');plane.style.removeProperty('--ry')});
+});
+const sections=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(entry.isIntersecting)all('nav a').forEach(a=>{
+      if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+},{rootMargin:'-18% 0px -75% 0px'});
+all('main>section').forEach(section=>sections.observe(section));
+})();
+</script>
+</body>
+</html>
