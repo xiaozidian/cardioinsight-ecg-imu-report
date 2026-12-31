@@ -58,7 +58,7 @@ header {height:64px;position:sticky;top:0;z-index:10;border-bottom:1px solid var
 .mast {height:100%;justify-content:space-between;gap:24px;white-space:nowrap}
 .brand {gap:10px;font:600 23px/1 var(--serif)}
 .brand svg,.deck,nav a:hover,nav a[aria-current] {color:var(--gold)}
-nav {gap:clamp(24px,2.8vw,48px);font-size:15px}
+nav {gap:clamp(16px,2vw,32px);font-size:15px}
 nav a,.deck {line-height:44px}
 .deck {display:inline-flex;font-size:15px;gap:8px;font-weight:500;white-space:nowrap;min-height:44px}
 .deck svg {width:18px;height:18px}
@@ -91,7 +91,8 @@ body {min-width:0}
 svg {display:block}
 section>div,figure,.lead,.heading>* {min-width:0}
 .band {border-top:1px solid var(--line);padding-block:96px}
-#overview,#daynight {background:var(--white)}
+#overview,#activity-bars,#daynight {background:var(--white)}
+#matrix,#methods,#advice {background:var(--paper)}
 #cover {padding-block:62px 54px;overflow:clip}
 .eyeline {display:inline-block;padding:5px 14px;font-size:14px;color:#E2C796;line-height:1.5;border:1px solid var(--brass);border-radius:28px;margin-bottom:22px}
 .lead p {margin-top:20px}
@@ -320,7 +321,8 @@ footer p {font-size:15px;max-width:82ch}
   .facts dt {font-size:14px}
   .actions {gap:16px}
   .primary {gap:8px;padding-inline:18px}
-  nav {gap:22px}
+  nav {font-size:14px}
+  .mast {gap:14px}
   .heading {align-items:flex-start;flex-direction:column;margin-bottom:24px}
   .metrics dd {font-size:15px}
   .metrics dt {font-size:13px}
@@ -514,6 +516,141 @@ footer p {font-size:15px;max-width:82ch}
   #budget .num {white-space:normal}
   .tele-resp .num {font-size:1.05em}
 }
+
+/* Activity-first distribution */
+.bar-controls,#bar-key,.activity-name,.burden,.method-head,.plot-key,.plate-foot,.autonomic {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.bar-controls,.plate-foot {justify-content:space-between}
+.bar-controls button {padding-inline:clamp(8px,1vw,16px);font-size:14px}
+#activity-kpis,.method-stats,.case-compare {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#activity-kpis {margin:24px 0;border-block:1px solid var(--line);background:var(--paper)}
+#activity-kpis>div {padding:16px 22px;border-top:3px solid var(--gold)}
+#activity-kpis>div+div,.method-stats>div+div {border-left:1px solid var(--line)}
+#activity-kpis>div:nth-child(2) {border-top-color:var(--navy)}
+#activity-kpis>div:last-child {border-top-color:var(--pine)}
+#activity-kpis dt,.burden,.activity-meta,.method-stats dt,.method-head small,.plate-foot {color:var(--muted);font-size:14px}
+#activity-kpis dd {font-size:14px;color:var(--body)}
+#activity-kpis strong {display:block;font:600 22px/1.6 var(--serif);color:var(--navy);margin:2px 0}
+#bar-key span,.plot-key span {display:inline-flex;align-items:center;gap:6px}
+#bar-key i,.plot-key i {width:17px;height:9px;border-radius:2px;background:var(--tone)}
+.hatched {background-image:repeating-linear-gradient(120deg,transparent 0 4px,#ffffff52 4px 6px)!important}
+.activity-group {display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:var(--soft);color:var(--navy);border-left:3px solid var(--gold)}
+.activity-group h3 {font:600 16px/1.5 var(--sans)}
+.activity-group small {font-size:14px}
+.activity-group[data-phase=night] {border-color:var(--navy);background:#E8EDF3}
+.activity-row {display:grid;grid-template-columns:190px minmax(0,1fr) 170px;gap:24px;padding:13px 16px;align-items:center;border-bottom:1px solid var(--line)}
+.activity-name {gap:8px;font-weight:600;font-size:17px}
+.activity-name i {width:10px;height:10px;border-radius:50%}
+.activity-meta {margin:3px 0 0 18px}
+.activity-meta small {color:var(--pine);font-size:13px}
+.activity-row.unrecorded {font-size:14px;color:var(--muted);background:var(--paper);padding-block:8px}
+.unrecorded .activity-name {font-size:14px;font-weight:400}
+.burden {display:block;border-left:1px solid var(--line);padding-left:16px}
+.burden b {display:block;color:var(--navy);font-size:15px;line-height:1.55}
+.burden a {display:block;min-height:44px;padding-block:10px;color:var(--pine)}
+.burden a:hover {text-decoration:underline}
+[data-barcell] {display:grid;width:100%;grid-template-columns:88px 1fr 62px 36px;align-items:center;gap:10px;padding:0 6px;text-align:left;min-height:34px;font-size:14px;border-radius:5px;color:var(--body)}
+[data-barcell]:hover,[data-barcell][aria-pressed=true] {background:color-mix(in srgb,var(--tone) 7%,white);color:var(--tone)}
+[data-barcell][aria-pressed=true] {box-shadow:inset 3px 0 var(--tone)}
+[data-barcell]:focus-visible {outline-offset:0}
+[data-barcell] strong {font-weight:400;text-align:right}
+[data-barcell] code {font-size:18px}
+[data-barcell].leading strong,.leading code {font-weight:700;color:var(--tone)}
+.bar-track,.bar-track i {display:block;height:14px;border-radius:3px;background:#EEF3F5}
+.bar-track i {background:var(--tone)}
+.leading small {color:var(--tone);font-weight:600;text-align:center;font-size:12px}
+#bar-info {margin-top:20px;scroll-margin-top:16px}
+
+/* Calibrated clinical plates */
+#method-plates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+#method-plates.focused {grid-template-columns:minmax(0,1fr)}
+.method-plate {display:flex;flex-direction:column;min-width:0;padding:clamp(16px,1.65vw,26px);background:white;border:1px solid var(--line);border-top:3px solid var(--status)}
+.method-head {gap:9px 12px;align-content:start}
+.method-head code {color:var(--status);font-size:29px;line-height:1}
+.method-head h3 {font-size:clamp(20px,1.6vw,25px);flex:1}
+.method-head small {font-size:13px}
+.method-head .aux-pill {margin:0;--tone:var(--status);padding:5px 9px}
+.method-stats {padding-block:14px;margin-top:18px;border-block:1px solid var(--line)}
+.method-stats>div {padding:0 10px}
+.method-stats>div:first-child {padding-left:0}
+.method-stats>div:last-child {padding-right:0}
+.method-stats dt {font-size:13px}
+.method-stats dd {font-size:15px;line-height:1.5;color:var(--navy);font-weight:600;margin-top:4px}
+.method-stats code,.autonomic code {font-weight:600;font-size:21px}
+.plot-key {color:var(--body);font-size:13px;gap:4px 14px;margin:16px 0 8px}
+.plot-key i {border-radius:0;height:0;background:none;border-top:3px solid var(--tone)}
+.plot-key .dashed {border-top-style:dashed}
+.plot-key .zone {height:10px;border:1px solid #97BEBA;background:#DBECE9}
+.method-plot {width:100%;max-width:940px;margin:auto;font:14px var(--sans);fill:var(--body)}
+.method-plot text,.method-plot g line {pointer-events:none}
+.method-plot g[role=button] text {pointer-events:all}
+.method-plot g[role=button]:focus-visible .halo {stroke-dasharray:3 2}
+.method-step {display:flex;align-items:center;background:var(--paper);border-left:3px solid var(--status)}
+.method-step button {width:44px;flex:none;color:var(--pine);font-size:20px}
+.method-step button:hover {background:var(--soft)}
+.method-step button:focus-visible {outline-offset:-2px}
+.method-plot .tick {font:15px var(--data)}
+.method-plot .callout {font-weight:600;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
+.method-plot [role=button] {cursor:pointer;outline:none;touch-action:manipulation}
+.method-plot [role=button]:is(:hover,:focus-visible,[aria-pressed=true]) .halo {stroke:currentColor;stroke-width:2;fill:currentColor;fill-opacity:.1}
+.method-reading {display:block;flex:1;padding:8px 10px;font-size:14px;color:var(--navy);font-weight:500}
+.autonomic {margin-top:12px;gap:6px}
+.autonomic span {flex:1 1 170px;padding:7px 10px;background:var(--soft);border-radius:5px;font-size:13px}
+.autonomic code {font-size:17px}
+.method-copy {margin:16px 0;line-height:1.8;font-size:15px}
+.plate-foot {margin-top:auto;border-top:1px solid var(--line);padding-top:8px;font-size:12.5px;gap:4px 14px}
+.plate-foot cite {font-style:normal;flex:1 1 220px}
+.method-extra {border-top:1px solid var(--line);padding:20px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.method-extra h4 {font-size:16px;margin-bottom:6px;color:var(--pine)}
+.method-extra p {font-size:15px}
+.case-compare {grid-column:1/-1;gap:1px;background:var(--line);border:1px solid var(--line)}
+.case-compare div {padding:12px;background:white;font-size:14px}
+.case-compare [aria-current] {background:#E6F1F0;color:var(--pine);font-weight:600}
+.focused .method-copy {font-size:17px;max-width:76ch}
+@media(min-width:961px){
+  #method-plates:not(.focused) .method-head {display:grid;grid-template-columns:auto 1fr}
+  #method-plates:not(.focused) .aux-pill {grid-column:2;justify-self:start}
+}
+@media(max-width:1060px){
+  .bar-controls .segment {flex:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+  .activity-row {grid-template-columns:150px minmax(0,1fr) 142px;gap:12px;padding-inline:6px}
+  .activity-meta {margin-left:0}
+  .burden {padding-left:10px}
+  #activity-kpis>div {padding-inline:12px}
+  [data-barcell] {gap:5px}
+}
+@media(max-width:960px){
+  #method-plates {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:740px){
+  .bar-controls .segment {grid-auto-flow:row}
+  .bar-controls button {padding:6px 2px;font-size:13px;text-wrap:balance}
+  .bar-controls button span {display:block}
+  #method-tabs {grid-template-columns:repeat(4,1fr);grid-auto-flow:row}
+  #method-tabs button:first-child {grid-column:1/-1}
+  #activity-kpis,.method-extra,.case-compare {grid-template-columns:1fr}
+  #activity-kpis>div,#activity-kpis>div+div {border:0;border-left:3px solid var(--gold);padding:10px 12px;display:grid;grid-template-columns:8em 1fr;gap:4px;align-items:center}
+  #activity-kpis>div:nth-child(2),#activity-kpis>div:last-child {border-top:1px solid var(--line);border-left-color:var(--navy)}
+  #activity-kpis>div+div:last-child {border-left-color:var(--pine)}
+  #activity-kpis strong {font-size:18px}
+  #bar-key {gap:4px 12px;font-size:13px}
+  .activity-group {padding-inline:8px}
+  .activity-group h3 {font-size:14px}
+  .activity-row {grid-template-columns:1fr;padding:16px 0;gap:4px}
+  .activity-row>div:first-child,.burden,.activity-row.unrecorded {display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+  .activity-meta,.burden,.burden b {margin:0;font-size:13px}
+  .burden {padding:0;border:0}
+  [data-barcell] {min-height:44px;grid-template-columns:80px 1fr 53px 28px;font-size:13px;padding-inline:4px}
+  .method-head .aux-pill {margin-right:auto}
+  .method-head>div {flex:1 1 80%}
+  .method-step {flex-wrap:wrap}
+  .method-step output {min-width:180px}
+  .method-plate {padding:14px}
+  .method-stats>div {padding-inline:6px}
+  .method-stats dd,.method-reading {font-size:13px}
+  .method-stats code {font-size:18px}
+  .plot-key {font-size:12px;gap:4px 9px}
+}
+@media(pointer:coarse){[data-barcell]{min-height:44px}}
 </style>
 </head>
 <body>
@@ -527,10 +664,12 @@ footer p {font-size:15px;max-width:82ch}
     </a>
     <button class="menu" aria-expanded="false" aria-controls="contents" aria-label="章节目录"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
     <nav id="contents" aria-label="融合报告目录">
-<a href="#overview">昼夜全览</a>
-      <a href="#matrix">心电×动作图谱</a>
+      <a href="#overview">昼夜全览</a>
+      <a href="#matrix">心电×动作矩阵</a>
+      <a href="#activity-bars">动作诊断分布</a>
+      <a href="#methods">融合分析方法</a>
       <a href="#daynight">3D 昼夜姿态</a>
-      <a href="#advice">诊断与行为建议</a>
+      <a href="#advice">处置建议</a>
     </nav>
     <a class="deck" href="#advice">直达处置建议 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
   </div>
@@ -847,6 +986,46 @@ footer p {font-size:15px;max-width:82ch}
       <div id="correlation"></div>
       <div id="cell-info" class="detail" aria-live="polite"></div>
       <p class="fine">说明：室早与房早按心搏数累计，其余心电发现按事件数统计；虚线框表示体位对照或体动伪差隔离计数，「—」表示该动作下未检出异常。</p>
+    </div>
+  </section>
+  <section class="band" id="activity-bars" aria-labelledby="activity-title">
+    <div class="wrap">
+      <div class="heading">
+        <h2 id="activity-title">按动作主分类<span class="divider"> · </span><span>心电诊断数量分布</span></h2>
+        <span class="case-label"></span>
+      </div>
+      <div class="bar-controls">
+        <div class="segment" id="bar-metric" role="group" aria-label="统计口径">
+          <button data-barmetric="events" aria-pressed="true">异常事件<span>（次）</span></button>
+          <button data-barmetric="beats" aria-pressed="false">早搏负荷<span>（搏）</span></button>
+          <button data-barmetric="all_events" aria-pressed="false">含伪差对照<span>（次）</span></button>
+        </div>
+        <div class="segment" id="bar-period" role="group" aria-label="动作时段">
+          <button data-barperiod="all" aria-pressed="true">全部动作<span>（11 态）</span></button>
+          <button data-barperiod="day" aria-pressed="false">白天活动<span>（6 类）</span></button>
+          <button data-barperiod="night" aria-pressed="false">夜间卧姿<span>（5 态）</span></button>
+        </div>
+      </div>
+      <dl id="activity-kpis" aria-live="polite"></dl>
+      <div class="captions"><div id="bar-key"></div><span id="bar-scale"></span></div>
+      <div id="activity-chart" role="region" aria-label="各动作心电发现，按时段内合计降序排列"></div>
+      <div class="detail" id="bar-info" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="band" id="methods" aria-labelledby="methods-title">
+    <div class="wrap">
+      <div class="heading">
+        <h2 id="methods-title">循证心电 × 运动<span>成熟融合分析方法</span></h2>
+        <div class="segment" id="method-tabs" role="group" aria-label="融合分析视图">
+          <button data-mview="grid" aria-pressed="true">四维全景对比</button>
+          <button data-mview="0">ST/HR 滞回</button>
+          <button data-mview="1">心率恢复</button>
+          <button data-mview="2">室早动力学</button>
+          <button data-mview="3">心率与体动</button>
+        </div>
+      </div>
+      <div class="captions"><span class="case-label"></span><span>选择图中标记读取数值，展开精读可对照三例</span></div>
+      <div id="method-plates"></div>
     </div>
   </section>
   <section class="band" id="daynight" aria-labelledby="pose-title">
@@ -1475,6 +1654,82 @@ function showCell(r,k){
     ${auditBtn}<button class="link" data-see="${k}">查看 3D 姿态 ↓</button><a class="back-to-grid link" href="#correlation">返回矩阵 ↑</a></div>`;
 }
 
+// Both views use the same minute samples, including the selected event windows.
+function meanPulse(k){
+  if(!rec.minutes[k])return '未记录';
+  const sum=rec.hr.reduce((s,v,i)=>s+(timelinePose(i)===k?v:0),0);
+  return Math.round(sum/rec.minutes[k])+' bpm';
+}
+const barMetrics={events:'异常事件',beats:'早搏负荷',all_events:'事件含伪差'};
+let barMetric='events',barPeriod='all';
+const clueClass=type=>type==='posture'||type==='artifact'?'hatched':'';
+$('#bar-key').innerHTML=['effort','critical','posture','rest','artifact'].map(type=>
+  `<span><i class="${clueClass(type)}" style="--tone:${colors[type]}"></i>${mechanisms[type]}</span>`).join('');
+
+function drawBars(){
+  setActive('barmetric',barMetric);
+  setActive('barperiod',barPeriod);
+  const unit=barMetric==='beats'?'搏':'次';
+  const rows=rowUnits.map((_,r)=>r).filter(r=>rowUnits[r]===unit&&(r!==12||barMetric==='all_events'));
+  const groups={day:[],night:[]};
+  poseNames.forEach((_,k)=>{
+    const hits=rows.filter(r=>count(k,r)).sort((a,b)=>count(k,b)-count(k,a));
+    const total=hits.reduce((s,r)=>s+count(k,r),0);
+    const max=hits.length?count(k,hits[0]):0;
+    const top=hits.filter(r=>count(k,r)===max).map(r=>rowShort[r]).join('、');
+    groups[period(k)].push({k,hits,total,max,top});
+  });
+  for(const list of Object.values(groups)){
+    list.sort((a,b)=>Number(!rec.minutes[a.k])-Number(!rec.minutes[b.k])||b.total-a.total);
+  }
+  const phases=Object.keys(groups).filter(p=>barPeriod==='all'||p===barPeriod);
+  const visible=phases.flatMap(p=>groups[p]);
+  const scale=Math.max(1,...visible.map(item=>item.max));
+  const sum=list=>list.reduce((s,item)=>s+item.total,0);
+  function leader(label,[{k,max,top}]){
+    return `<div><dt>${label}</dt><dd><strong>${shortNames[k]}</strong>${max?'最多 · '+top+' '+fmt(max)+' '+unit:'未检出'}</dd></div>`;
+  }
+  $('#activity-kpis').innerHTML=leader('白天最高发动作',groups.day)+leader('夜间最高发姿态',groups.night)+
+    `<div><dt>当前口径总计 / 覆盖动作</dt><dd><strong>${barMetrics[barMetric]} <code>${fmt(sum(visible))}</code> ${unit}</strong>分布于 ${visible.filter(item=>item.total).length} 项动作与姿态</dd></div>`;
+  $('#bar-scale').textContent=`按合计降序 · 统一刻度 0–${fmt(scale)} ${unit} · 选择条形查看解读`;
+  function actionRow({k,hits,total,top,max}){
+    const name=`<div class="activity-name"><i aria-hidden="true" style="background:${palette[k]}"></i>${poseNames[k]}</div>`;
+    if(!rec.minutes[k])return `<li class="activity-row unrecorded" data-action="${k}">${name}<span>本次 24h 未记录</span></li>`;
+    const bars=hits.map(r=>{
+      const n=count(k,r),type=cellType(r,k),first=n===max;
+      return `<button class="${first?'leading':''}" data-barcell="${r}-${k}" style="--tone:${colors[type]}"
+        aria-label="${poseNames[k]}，${rowNames[r]}，${n} ${unit}，${mechanisms[type]}${first?'，最多':''}">
+        <span>${rowShort[r]}</span><span class="bar-track"><i class="${clueClass(type)}" style="width:${100*n/scale}%"></i></span>
+        <strong><code>${fmt(n)}</code> ${unit}</strong><small>${first?'最多':''}</small></button>`;
+    }).join('');
+    return `<li class="activity-row" data-action="${k}" data-total="${total}">
+      <div>${name}<div class="activity-meta"><small>${k<6?'白天':'夜间'}</small> · ${duration(rec.minutes[k])}<br>平均心率 <code>${meanPulse(k)}</code></div></div>
+      <div>${bars||'该口径下未检出'}</div>
+      <div class="burden">${max?`<b>最多 · ${top} ${fmt(max)} ${unit}</b>`:''}共 ${fmt(total)} ${unit} · ${hits.length} 类发现<a hidden href="#bar-info">查看所选解读 ↓</a></div></li>`;
+  }
+  $('#activity-chart').innerHTML=phases.map(p=>
+    `<div class="activity-group" data-phase="${p}"><h3>${p==='day'?'白天日常活动 · 模型一':'夜间卧姿与起夜 · 模型二'}</h3>
+      <small>合计 <code>${fmt(sum(groups[p]))}</code> ${unit}</small></div><ol>${groups[p].map(actionRow).join('')}</ol>`).join('');
+  const first=$('[data-barcell]');
+  if(first)readBar(first);
+  else $('#bar-info').textContent='当前时段未检出相应心电发现。';
+}
+function readBar(button){
+  const key=button.dataset.barcell,[r,k]=key.split('-').map(Number);
+  setActive('barcell',key);
+  const row=button.closest('.activity-row'),n=count(k,r),type=cellType(r,k);
+  const total=Number(row.dataset.total);
+  all('.burden a').forEach(a=>a.hidden=!row.contains(a));
+  const evt=matching(k,r)[0],share=(100*n/total).toFixed(1).replace(/\.0$/,'');
+  const [diag,tip]=cellDiagnosis(r,k,n);
+  $('#bar-info').innerHTML=`<div><strong>${poseNames[k]} · ${rowNames[r]}　${fmt(n)} ${rowUnits[r]}<span class="aux-pill" style="--tone:${colors[type]}">${mechanisms[type]}</span></strong>
+    <p>占该动作${barMetrics[barMetric]}总量的 <b>${share}%</b>。${number(diag)}</p><p class="aux-tip"><b>辅助建议：</b>${number(tip)}</p></div>
+    <div><button class="link" data-locate="${key}">定位矩阵格 ↑</button>
+    ${evt?`<button class="link" data-audit="${evt.i}">联查同步波形 ↑</button>`:''}
+    <button class="link" data-see="${k}">查看 3D 姿态 ↓</button></div>`;
+}
+
+
 // Each pose has separate shoulder, elbow, wrist, pelvis, knee and ankle anchors.
 // Local longitudinal/transverse frames keep the tapered fabrics and seams attached to each limb.
 const g=(transform,inner,attrs='')=>`<g transform="${transform}" ${attrs}>${inner}</g>`;
@@ -1658,8 +1913,7 @@ function showPose(k,jump=false){
   const events=matching(k),abnormal=rowShort.filter((_,r)=>count(k,r)>0);
   const rr=rec.breath[k],turns=rec.turns.filter(b=>b.k===k).length;
   const riseCount=rec.intervals.filter(b=>b.k===9).length;
-  const pulse=rec.hr.filter((_,i)=>timelinePose(i)===k);
-  const hr=mins?Math.round(pulse.reduce((a,b)=>a+b,0)/mins)+' bpm':'未记录';
+  const hr=meanPulse(k);
   const associated=rowShort.map((label,r)=>{
     const n=count(k,r);
     return n?[label,fmt(n)+' '+rowUnits[r]].join(' '):'';
@@ -1694,7 +1948,7 @@ const plan={
     hints:['本日最长连续步行 26 分钟，建议拆分为多次 10–15 分钟平地缓步。','将日常出行拆为短程，上下楼路段优先改乘电梯。','活动心率接近 105 bpm 时主动放缓步速，不必等到出现不适。','优先仰卧或右侧卧睡眠，减少左侧卧对胸壁导联的体位影响。']
   },
   B:{
-    summary:'静坐与步行期间检出短阵房颤，03:28 夜间离床后诱发<strong>持续 18 分钟的快速心室率房颤（峰值 136 bpm）</strong>；慢跑段已自动隔离 34 次体动伪差。建议放缓起夜动作、控制日间负荷并尽快评估节律管理方案。',
+    summary:'静坐与步行期间检出短阵房颤，03:28 夜间离床后诱发<strong>持续 18 分钟的快速心室率房颤（峰值 136 bpm）</strong>；慢跑段已自动隔离 64 次体动伪差。建议放缓起夜动作、控制日间负荷并尽快评估节律管理方案。',
     actions:[
       '暂停冲刺跑、剧烈跳跃及突发高强度运动；日常步行保持平稳步速，全天总步数控制在 6,000 步以内，出现心悸或气短立即坐下休息。',
       '夜间离床避免猛然站起，遵循「躺 30 秒 → 床沿静坐 30 秒 → 扶稳慢起」。仰卧静息期呼吸率 15.2 次/分（有效覆盖 71.4%），整体平稳。',
@@ -1750,6 +2004,262 @@ function drawAdvice(){
   budgetFocus(id==='A'?0:id==='B'?1:2);
 }
 
+// Case-level analysis windows. The reported indices are independent of the sparse plot landmarks.
+const studies={
+  A:{
+    st:{index:.082,up:[[68,-.01],[88,-.04],[108,-.09],[128,-.16]],down:[[128,-.16],[118,-.17],[102,-.14],[86,-.08],[72,-.02]],side:[[58,0],[60,.14],[59,.01]]},
+    hr:[114,123,128,124,118,111,106,94],scene:'爬楼停步',
+    pvc:[.6,11.4,8.9,.4],pattern:'劳力 / 恢复期持续',
+    dip:24.6,rise:56,offsets:'起夜 / 爬楼',
+    nodes:[[8,54,6,'仰卧'],[14,63,0,'日间卧位'],[28,74,1,'静坐'],[135,94,2,'步行'],[245,128,3,'爬楼','effort'],[355,134,4,'慢跑'],[46,124,9,'起夜','critical']],
+    findings:[
+      ['amber','阳性正滞回 · 劳力缺血线索','爬楼停步后，心率已降至 102 bpm，下壁 ST 段仍压低至 −0.14 mV。左侧卧时 V3 抬高至 +0.14 mV，心率仅在 58–60 bpm 间波动。','优先复核下壁导联在相同心率下的负荷与恢复波形。左侧卧的 ST 变化集中在体位转换时，可与同体位模板比对。'],
+      ['amber','HRR1 偏慢 · 迷走回落延迟','IMU 定位爬楼停步时刻。首分钟心率仅下降 10 bpm，提示迷走神经再激活偏慢，且同期 ST 压低持续。','对齐停步后 60 秒和 120 秒的窦性心搏，核对是否继续缓步、出现早搏或发生节律转换。'],
+      ['red','恢复期持续高负荷 · 高危型','爬楼负荷期伴 2 次短阵室速，停步后 3 分钟恢复期室早仍达 8.9 搏/分（高于 7 搏/分预警线），呈典型高危恢复期反跳特征。','对照室早形态、连发长度及同期 ST 变化，重点核查负荷解除后室性异位活动持续的时段。'],
+      ['amber','起夜脱耦骤升 · 日间接近上限','日间步行与慢跑时心率随体动增加。起夜时体动仅 46 mg，心率却升至 124 bpm，与同步房颤事件重合。','爬楼时体动和心率同时上升。起夜时先对齐起身标记和房颤起点，再比较转律前后的心室率。']
+    ]
+  },
+  B:{
+    st:{index:.009,up:[[72,0],[92,-.01],[112,-.03],[124,-.04]],down:[[124,-.04],[105,-.02],[88,-.01],[74,0]]},
+    hr:[108,118,124,113,105,97,92,84],af:[136,134,131,129,128,126],scene:'日间快走 / 慢跑',
+    pvc:[.4,2.1,1.2,.3],pattern:'低负荷散发型',
+    dip:17.8,rise:74,offsets:'低体动失耦 2 处',
+    nodes:[[8,60,6,'仰卧'],[15,64,0,'日间卧位'],[26,106,1,'静坐房颤','critical'],[128,118,2,'步行房颤','effort'],[340,124,4,'慢跑'],[42,136,9,'起夜房颤','critical']],
+    findings:[
+      ['pine','阴性 · 无缺血滞回','步行与慢跑后 ST 偏移轻微，恢复曲线与负荷曲线接近重合，未见明显劳力性缺血滞回。','慢跑段存在较多体动伪差。复核隔离后的稳定心搏，比较负荷前后的 ST 基线及心率变化。'],
+      ['amber','窦律恢复尚可 · 起夜房颤延迟','白天窦律下首分钟心率下降 19 bpm。03:28 起夜房颤回卧后，首分钟心室率仅下降 5 bpm，仍达 131 bpm。','分开读取窦律恢复和房颤心室率。夜间回卧曲线反映房颤期间的室率变化，需结合节律条带评估。'],
+      ['pine','低室早负荷 · 以房性事件为主','活动期与恢复期室早均低于 7 搏/分，停步后回落至 1.2 搏/分。主要节律问题集中于房早与房颤。','复核快走及起夜时的房性心搏负荷，结合 P 波与 RR 间期区分房早、房颤和室早。'],
+      ['red','低体动室率失耦 · 房颤特征','静坐与起夜时体动仅为 26 和 42 mg，心室率分别达 106 和 136 bpm。两个节点均高于参考带，与房颤事件一致。','分别回看静坐、步行及起夜时的同步心电，比较相近体动强度下窦律与房颤时的心室率。']
+    ]
+  },
+  C:{
+    st:{index:.006,up:[[62,0],[74,-.01],[86,-.02],[94,-.03]],down:[[94,-.03],[83,-.02],[70,-.01],[63,0]]},
+    hr:[84,90,94,89,83,77,73,66],scene:'平地步行停步',
+    pvc:[.5,1.6,1.1,.4],pattern:'冲击瞬态',
+    dip:26.1,rise:24,offsets:'日间峰值偏低',
+    nodes:[[8,44,6,'仰卧','effort'],[12,53,8,'右侧卧'],[15,58,0,'日间卧位'],[26,68,1,'静坐'],[122,83,2,'步行','rest'],[44,78,9,'起夜']],
+    findings:[
+      ['pine','阴性 · 负荷受限','平地步行峰值心率仅 94 bpm，现有轻度负荷下未见明显 ST 滞回，核心风险集中于传导阻滞与长间歇。','优先核对长间歇与夜间房室传导波形；如需进一步评估冠脉储备，待传导风险明确后再行评估。'],
+      ['amber','HRR1 临界偏慢 · 基线偏低','步行停步后首分钟心率下降 11 bpm。结合日间峰值 94 bpm 与夜间仰卧心率 44 bpm，需关注心率调节能力。','对照步行持续时间、停步前心率和夜间缓脉片段，核查窦性心率反应及传导情况。'],
+      ['navy','日常低负荷 · 16:08 冲击窗需单独复核','常规步行和恢复期室早频度较低。16:08 强冲击前后出现 1 次短阵室速与 2.8 s 长间歇，需单独复核。','逐搏检查冲击前后各 60 秒原波，明确室速、长间歇与冲击的先后顺序，排查心源性晕厥。'],
+      ['navy','变时斜率偏平 · 夜间深度缓脉','步行时心率为 83 bpm，夜间仰卧低至 44 bpm，日间心率增幅有限，提示窦房结变时储备偏弱。','对比日间步行与夜间卧姿心率及 RR 间期，综合排查窦房结变时功能与夜间房室传导延缓。']
+    ]
+  }
+};
+const hrr=(d,i)=>d.hr[2]-d.hr[i];
+const mv=value=>(value>0?'+':value<0?'−':'')+Math.abs(value).toFixed(2);
+const methodDefs=[
+  {
+    title:'ST/HR 滞回环分析',term:'ST/HR Hysteresis Loop',plot:stLoop,
+    ref:'Lehtinen, Viik et al. Am J Cardiol 1996 · Lehtinen et al. Int J Cardiol 1997 · AHA. Circulation 2013',
+    formula:'在共同心率区间积分负荷期与恢复期的 ST 偏移差值，再除以心率跨度；恢复期 ST 压低滞后越明显，正滞回值越大（> +0.020 mV 提示真性劳力缺血）。',
+    stats:d=>[['滞回指标','+'+d.st.index.toFixed(3),'mV'],['负荷峰值 ST',mv(d.st.up.at(-1)[1]),'mV'],d.st.side?['体位滞回','0.00','mV']:['峰值心率',d.hr[2],'bpm']],
+    compare:d=>'+'+d.st.index.toFixed(3)+' mV · '+d.hr[2]+' bpm'
+  },{
+    title:'日常活动后心率恢复曲线',term:'Free-Living HRR-1 / HRR-2',plot:hrRecovery,
+    ref:'Cole et al. N Engl J Med 1999 · Shetler et al. J Am Coll Cardiol 2001 · Sokas et al. Sensors 2019 · AHA. Circulation 2013',
+    formula:'HRRₜ = 停步时心率 − 停步后 t 分钟心率。停步 1 分钟心率回落 ≤ 12 bpm（Cole 界值）或 2 分钟回落 < 22 bpm（Shetler 界值），提示活动后迷走神经再激活偏慢。',
+    stats:d=>[['HRR1 · 1 分钟',hrr(d,4),'bpm'],['HRR2 · 2 分钟',hrr(d,6),'bpm'],d.af?['起夜房颤 1 分钟','↓ '+(d.af[0]-d.af[2]),'bpm']:['触发场景',d.scene]],
+    compare:d=>'1 分钟 ↓'+hrr(d,4)+' · 2 分钟 ↓'+hrr(d,6)+' bpm'
+  },{
+    title:'活动期 vs 恢复期室早动力学',term:'Exercise–Recovery PVC Dynamics',plot:pvcPhases,
+    ref:'Frolkis et al. N Engl J Med 2003（29,244 例） · AHA. Circulation 2013',
+    formula:'室早频度 = 窗内室早搏数 ÷ 有效分钟数。按 IMU 活动周期对比静息、负荷与停步 0–3 分钟恢复期室早密度，恢复期持续 ≥ 7 搏/分或伴成对室早、短阵室速提示高危室性负荷。',
+    stats:d=>[['活动负荷期',d.pvc[1].toFixed(1),'搏/分'],['停步恢复期',d.pvc[2].toFixed(1),'搏/分'],d===studies.C?['高冲击瞬态','NSVT 1 次']:['分型',d.pattern]],
+    compare:d=>'负荷 '+d.pvc[1]+' → 恢复 '+d.pvc[2]+' 搏/分'
+  },{
+    title:'心率–体动强度耦合与昼夜节律',term:'HR–Activity Coupling & Dipping',plot:coupling,
+    ref:'Brage et al. J Appl Physiol 2004 · Yuda & Hayano. Electronics 2025 · Sheldon et al. Heart Rhythm 2015',
+    formula:'ENMO（胸骨三轴净活动强度）与同步心率对照：正常生理响应沿斜向参考带爬升；低体动区心率突冲提示阵发房颤或体位性心动过速（起夜 ΔHR ≥ 30 bpm），高体动区心率平缓提示变时储备偏弱；夜间心率下降 ≥ 10% 为正常杓型节律。',
+    stats:d=>[['夜间杓型下降',d.dip,'%'],['起夜 ΔHR','+'+d.rise,'bpm'],['偏离节点',d.offsets]],
+    compare:d=>'下降 '+d.dip+'% · 起夜 +'+d.rise+' bpm'
+  }
+];
+// Shared linear axes. All plot coordinates are in a 560 × 280 viewBox.
+const plotInk={pine:colors.posture,navy:colors.rest,amber:colors.effort,red:colors.critical,slate:colors.artifact};
+const labelAt=(x,y,text,anchor='middle',fill='currentColor',cls='')=>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" class="${cls}">${text}</text>`;
+const rule=(x1,y1,x2,y2,color='#DEE6E9',dash='',width=1)=>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash||'none'}"/>`;
+function axes(xmin,xmax,ymin,ymax,xticks,yticks,xTitle,yTitle,xf=String,yf=String){
+  const x=v=>56+478*(v-xmin)/(xmax-xmin),y=v=>222-188*(v-ymin)/(ymax-ymin);
+  const grid=yticks.map(t=>rule(56,y(t),534,y(t))+labelAt(46,y(t)+5,yf(t),'end',plotInk.slate,'tick')).join('')+
+    xticks.map(t=>rule(x(t),34,x(t),222)+labelAt(x(t),243,xf(t),t===xmin?'start':t===xmax?'end':'middle',plotInk.slate,'tick')).join('')+
+    rule(56,34,56,222,'#92A4AC')+rule(56,222,534,222,'#92A4AC')+
+    labelAt(56,18,yTitle,'start')+(xTitle?labelAt(295,271,xTitle):'');
+  const coords=pts=>pts.map(([u,v])=>x(u)+','+y(v)).join(' ');
+  const area=(pts,color,opacity=.14)=>`<polygon points="${coords(pts)}" fill="${color}" opacity="${opacity}"/>`;
+  const line=(pts,color,dash='',width=3)=>`<polyline points="${coords(pts)}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" fill="none" stroke-dasharray="${dash||'none'}"/>`;
+  function direction([a,b],[c,d],color){
+    const angle=Math.atan2(y(d)-y(b),x(c)-x(a))*180/Math.PI;
+    return `<path d="M-6 -5L7 0 -6 5Z" fill="${color}" transform="translate(${(x(a)+x(c))/2} ${(y(b)+y(d))/2}) rotate(${angle})"/>`;
+  }
+  return {x,y,grid,area,line,direction};
+}
+function hotspot(color,reading,shapes,active=false){
+  return `<g role="button" tabindex="0" aria-label="${reading}" aria-pressed="${active}" color="${color}">${shapes}</g>`;
+}
+function dot(x,y,tone,reading,active=false,open=false,extra=''){
+  return hotspot(tone,reading,`<circle class="halo" cx="${x}" cy="${y}" r="10" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="4.3" stroke-width="2" fill="${open?'white':tone}" stroke="${open?tone:'white'}"/>${extra}`,active);
+}
+function stLoop({st}){
+  const {navy,red,amber,pine}=plotInk,returnColor=st.side?amber:pine;
+  const {x,y,grid,area,line,direction}=axes(50,145,-.22,.20,[50,70,90,110,130,145],[-.2,-.1,0,.1,.2],'心率 HR（bpm）','ST 段偏移（mV）',String,mv);
+  const {up,down,side}=st;
+  let svg=grid+area([[50,-.1],[145,-.1],[145,-.22],[50,-.22]],red,.045)+
+    rule(56,y(0),534,y(0),navy,'',1.5)+rule(56,y(-.1),534,y(-.1),red,'6 4',1.5)+
+    labelAt(531,y(-.1)-7,'−0.10 mV 参考线','end',red,'callout')+
+    area([...up,...down],returnColor,.22)+line(up,navy)+line(down,returnColor,'7 4',3.5)+
+    direction(up[1],up[2],navy)+direction(down[1],down[2],returnColor);
+  const marks=(points,name,tone,open=false)=>points.map(([u,v],i)=>
+    dot(x(u),y(v),tone,`${name} · ${u} bpm · ST ${mv(v)} mV`,name==='恢复期'&&i===1,open)).join('');
+  svg+=marks(up,'负荷期',navy)+marks(down.slice(1),'恢复期',returnColor,true);
+  if(side){
+    svg+=line(side,pine,'4 3',2.5)+marks(side,'左侧卧 V3',pine)+
+      labelAt(122,66,'左侧卧 V3  +0.14 mV','start',pine,'callout');
+  }
+  return {svg,keys:[['负荷上升',navy],['停步恢复 0–3 min',returnColor,'dashed'],...(side?[['左侧卧对照',pine,'dashed']]:[])]};
+}
+function hrRecovery(d){
+  const {navy,pine,red,amber}=plotInk,times=[-60,-30,0,30,60,90,120,180];
+  const {x,y,grid,area,line}=axes(-60,180,50,145,[-60,0,60,120,180],[50,70,90,110,130,145],'相对停步时刻（s）','心率 HR（bpm）',t=>t>0?'+'+t:t);
+  const peak=d.hr[2],limit=peak-12,ref=[[0,peak],[60,limit],[120,peak-22]];
+  const points=d.hr.map((hr,i)=>[times[i],hr]);
+  let svg=grid+area([...ref,[120,50],[0,50]],pine,.105)+line(ref,pine,'3 4',1.5)+
+    rule(x(0),28,x(0),222,'#C8A870','',2.5)+labelAt(x(0),18,'IMU 检出活动停止','start',navy,'callout')+
+    rule(x(0),y(limit),x(180),y(limit),red,'5 4',1.6)+
+    labelAt(531,y(limit)-7,'Cole · Δ ≤ 12 bpm','end',red,'callout')+line(points,navy,'',3.5);
+  const keys=[['实测心率',navy],['回落参考带 · 1 分 12 / 2 分 22 bpm',pine,'zone']];
+  if(d.af){
+    const af=d.af.map((hr,i)=>[times[i+2],hr]);
+    svg+=line(af,red,'6 5',2)+af.map(([t,hr])=>dot(x(t),y(hr),red,`03:28 起夜房颤 · 回卧后 ${t} s · ${hr} bpm`,false,true)).join('');
+    keys.push(['03:28 起夜房颤',red,'dashed']);
+  }
+  svg+=points.map(([t,hr],i)=>{
+    const pin=t===0||t===60||t===120,delta=hrr(d,i);
+    const tone=t===60&&delta<=12?amber:navy;
+    const title=t===0?'峰值 '+hr:'HRR'+t/60+' ↓'+delta;
+    const tag=pin?labelAt(x(t),y(hr)+(t===0?(d.af?37:-14):26),title,'middle',tone,'callout'):'';
+    return dot(x(t),y(hr),tone,`${d.scene} · ${t>0?'+':''}${t} s · ${hr} bpm${t>0?' · 下降 '+delta+' bpm':''}`,t===60,!pin,tag);
+  }).join('');
+  return {svg,keys};
+}
+function pvcPhases(d){
+  const {navy,red,pine,amber}=plotInk;
+  const phases=['静息基线','活动负荷期','停步恢复 0–3 min','夜间睡眠期'];
+  const {x,y,grid,line,area}=axes(-.5,3.5,0,14,[],[0,2,4,6,8,10,12,14],'IMU 分期','室早频度（搏/分）');
+  const ref=[1.8,.5,.4,.6].map((v,i)=>[i,v]);
+  let svg=grid+area([[-.5,7],[3.5,7],[3.5,14],[-.5,14]],red,.04)+
+    rule(56,y(7),534,y(7),red,'6 4',2)+labelAt(530,y(7)-7,'≥ 7 搏/分','end',red,'callout');
+  svg+=d.pvc.map((v,i)=>{
+    const tone=v>=7?(i===2?red:amber):navy;
+    const nsvt=i===1&&d===studies.A?count(3,4):0;
+    const badge=nsvt?`<rect x="${x(i)-52}" y="13" width="104" height="23" rx="4" fill="${red}"/>`+labelAt(x(i),30,`伴 ${nsvt} 次 NSVT`,'middle','white'):'';
+    return hotspot(tone,`${phases[i]} · ${v.toFixed(1)} 搏/分${nsvt?' · 伴 '+nsvt+' 次 NSVT':''} · 抑制型对照 ${ref[i][1]} 搏/分`,
+      `<rect class="halo" x="${x(i)-44}" y="${y(v)-24}" width="88" height="${246-y(v)}" rx="4" fill="transparent"/>
+       <rect x="${x(i)-27}" y="${y(v)}" width="54" height="${222-y(v)}" rx="2" fill="${tone}"/>`+
+       labelAt(x(i),Math.min(y(v)-9,y(ref[i][1])-10),v.toFixed(1),'middle',tone,'callout')+
+       labelAt(x(i),244,phases[i])+badge,i===2);
+  }).join('');
+  svg+='<g pointer-events="none">'+line(ref,'white','',4)+line(ref,pine,'5 3',2)+
+    ref.map(([u,v])=>`<circle cx="${x(u)}" cy="${y(v)}" r="3" fill="white" stroke="${pine}" stroke-width="2"/>`).join('')+'</g>';
+  return {svg,keys:[['各期室早',navy],['Frolkis 频度界值',red,'dashed'],['运动抑制型对照',pine,'dashed']]};
+}
+function coupling(d){
+  const {pine,red,navy,slate}=plotInk;
+  const {x,y,grid,area,line}=axes(0,420,40,150,[0,60,120,180,240,300,360,420],[40,60,80,100,120,150],'','同步心率 HR（bpm）');
+  const lower=[[10,52],[360,118]],upper=[[10,72],[360,142]];
+  let svg=grid+area([...lower,...upper.slice().reverse()],pine,.13)+line(lower,pine,'4 4',1)+line(upper,pine,'4 4',1)+
+    labelAt(178,47,'低体动高心率 · 房颤 / 起立过速','start',red)+
+    labelAt(518,198,'高体动低心率 · 变时功能不全倾向','end',navy);
+  svg+=labelAt(534,18,'胸骨 IMU 活动强度 ENMO（mg）','end');
+  // Activity landmarks indicate approximate locations along the continuous axis.
+  [[12,'静卧'],[52,'直立'],[130,'步行'],[245,'爬楼'],[350,'慢跑']].forEach(([mg,name])=>{
+    svg+=rule(x(mg),250,x(mg),256,pine)+labelAt(x(mg),272,name,'middle',pine);
+  });
+  // Fan out the labels of adjacent recumbent measurements.
+  const anchors={
+    A:[[92,212],[110,189],[122,163],[226,131],[350,70],[475,59],[125,80]],
+    B:[[92,208],[110,183],[106,118],[220,91],[459,76],[122,69]],
+    C:[[90,218],[163,207],[171,182],[125,158],[219,149],[126,127]]
+  };
+  svg+=d.nodes.map(([mg,hr,k,name,type='posture'],i)=>{
+    const [tx,ty]=anchors[id][i],tone=colors[type];
+    const annotated=rule(x(mg)+4,y(hr),tx-4,ty-5,slate)+
+      labelAt(tx,ty,name,'start',tone,'callout');
+    return dot(x(mg),y(hr),tone,`${name} · ${mg} mg · ${hr} bpm${k===9?' · ΔHR +'+d.rise+' bpm':''}`,k===9,false,annotated);
+  }).join('');
+  return {svg,keys:[['心率响应参考带',pine,'zone'],['重点关注',colors.effort],d===studies.C?['变时偏平',navy]:['低体动房颤',red]]};
+}
+
+let methodView='grid';
+function drawMethods(){
+  const plates=$('#method-plates'),grid=methodView==='grid',d=studies[id];
+  setActive('mview',methodView);
+  plates.classList.toggle('focused',!grid);
+  plates.innerHTML=methodDefs.map((def,i)=>{
+    if(!grid&&i!==Number(methodView))return '';
+    const [tone,status,insight,detail]=d.findings[i],{svg,keys}=def.plot(d);
+    const stats=def.stats(d).map(([name,value,unit])=>
+      `<div><dt>${name}</dt><dd>${unit?`<code>${value}</code> ${unit}`:value}</dd></div>`).join('');
+    const legend=keys.map(([name,color,style=''])=>
+      `<span><i class="${style}" style="--tone:${color}"></i>${name}</span>`).join('');
+    const autonomic=i===3?`<div class="autonomic">
+      <span>夜间心率下降 <code>${d.dip}%</code> · ${id==='C'?'降幅较深':'杓型 ≥ 10%'}</span>
+      <span>起夜 ΔHR <code>+${d.rise}</code> bpm · ${id==='C'?'平稳':id==='B'?'伴房颤骤升':'升幅显著'}</span></div>`:'';
+    const extra=grid?'':`<div class="method-extra">
+      <div><h4>计算与判读</h4><p>${def.formula}</p></div><div><h4>病例 ${id} · 复核要点</h4><p>${detail}</p></div>
+      <dl class="case-compare">${Object.entries(studies).map(([key,data])=>
+        `<div ${key===id?'aria-current="true"':''}><dt>病例 ${key}</dt><dd>${def.compare(data)}</dd></div>`).join('')}</dl></div>`;
+    return `<div class="method-plate" role="group" data-method="${i}" aria-labelledby="study-${i}" style="--status:${plotInk[tone]}">
+      <div class="method-head"><code>${pad(i+1)}</code><div><h3 id="study-${i}">${def.title}</h3><small lang="en">${def.term}</small></div>
+      <span class="aux-pill">${status}</span></div>
+      <dl class="method-stats">${stats}</dl>
+      <figure><div class="plot-key">${legend}</div>
+        <svg class="method-plot" viewBox="0 0 560 280" role="group" aria-label="${def.title}，病例 ${id}">${svg}</svg>
+        <div class="method-step"><output class="method-reading" aria-live="polite"></output>
+          <button data-step="-1" aria-label="上一个读数">←</button><button data-step="1" aria-label="下一个读数">→</button></div>
+      </figure>${autonomic}
+      <p class="method-copy">${insight}</p>${extra}
+      <div class="plate-foot"><cite>${def.ref}</cite><button class="link" data-read="${grid?i:'grid'}">${grid?'展开精读 ↗':'返回四维全景 ↑'}</button></div>
+    </div>`;
+  }).join('');
+  all('.method-plot [aria-pressed=true]').forEach(readPoint);
+}
+function readPoint(node){
+  const figure=node.closest('figure');
+  figure.querySelectorAll('[role=button]').forEach(mark=>mark.setAttribute('aria-pressed',String(mark===node)));
+  figure.querySelector('output').textContent=node.getAttribute('aria-label');
+}
+$('#method-plates').addEventListener('click',event=>{
+  const point=event.target.closest('.method-plot [role=button]');
+  if(point){
+    // Neighbouring landmarks can share a hit area, especially on the return limb.
+    if(event.target.tagName!=='circle')return readPoint(point);
+    const dots=point.ownerSVGElement.querySelectorAll('circle.halo');
+    const distance=dot=>{
+      const box=dot.getBoundingClientRect();
+      return Math.hypot(event.clientX-box.x-box.width/2,event.clientY-box.y-box.height/2);
+    };
+    const nearest=Array.from(dots).reduce((a,b)=>distance(a)<=distance(b)?a:b);
+    return readPoint(nearest.parentNode);
+  }
+  const step=event.target.closest('[data-step]');
+  if(step){
+    const list=Array.from(step.closest('figure').querySelectorAll('[role=button]'));
+    const i=list.findIndex(mark=>mark.getAttribute('aria-pressed')==='true');
+    readPoint(list[(i+Number(step.dataset.step)+list.length)%list.length]);
+  }
+});
+$('#method-plates').addEventListener('keydown',event=>{
+  const point=event.target.closest('.method-plot [role=button]');
+  if(point&&(event.key==='Enter'||event.key===' ')){
+    event.preventDefault();
+    readPoint(point);
+  }
+});
+
 function changeCase(next){
   id=next;rec=records[id];
   rec.hr=heartTrace();
@@ -1758,6 +2268,8 @@ function changeCase(next){
   drawFacts();
   chooseEvent(rec.focus);
   buildMatrix();
+  drawBars();
+  drawMethods();
   showPose(rec.firstPose);
   drawAdvice();
 }
@@ -1807,6 +2319,25 @@ document.addEventListener('click',event=>{
   }
   if(d.pin!==undefined||d.event!==undefined||d.spot!==undefined)return chooseEvent(+(d.pin??d.event??d.spot));
   if(d.filter){filter=d.filter;return buildMatrix()}
+  if(d.barmetric){barMetric=d.barmetric;return drawBars()}
+  if(d.barperiod){barPeriod=d.barperiod;return drawBars()}
+  if(d.barcell)return readBar(b);
+  if(d.mview||d.read){
+    methodView=d.mview||d.read;
+    drawMethods();
+    if(d.read){
+      $('#method-tabs [aria-pressed=true]').focus({preventScroll:true});
+      $('#methods').scrollIntoView({block:'start'});
+    }
+    return;
+  }
+  if(d.locate){
+    const [r,k]=d.locate.split('-').map(Number);
+    if(!matrixCols().includes(k)){filter='all';buildMatrix()}
+    showCell(r,k);
+    $('#matrix').scrollIntoView({block:'start'});
+    return;
+  }
   if(d.cell)return showCell(...d.cell.split('-').map(Number));
   if(d.mode&&period(pose)!==d.mode)return showPose(poseOrder[d.mode][0]);
   if(d.pose!==undefined)return showPose(+d.pose);
